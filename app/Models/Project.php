@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ProjectStatus;
+use App\Models\Concerns\HasSlug;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Project extends Model
+{
+    use HasFactory, HasSlug;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ProjectStatus::class,
+            'goal_amount' => 'decimal:2',
+            'is_published' => 'boolean',
+        ];
+    }
+
+    public function updates(): HasMany
+    {
+        return $this->hasMany(ProjectUpdate::class);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('is_published', true);
+    }
+}
