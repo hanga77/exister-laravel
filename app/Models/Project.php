@@ -37,9 +37,10 @@ class Project extends Model
 
     public function collectedAmount(): string
     {
-        return number_format(
-            (float) $this->donations()->where('status', DonationStatus::Successful)->sum('amount'),
-            2, '.', ''
+        return bcadd(
+            (string) $this->donations()->where('status', DonationStatus::Successful)->sum('amount'),
+            '0',
+            2
         );
     }
 
