@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Filament\Resources\Projects\Schemas;
+
+use App\Enums\ProjectStatus;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Schema;
+
+class ProjectForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('title')->label('Titre')->required()->maxLength(255),
+            TextInput::make('subtitle')->label('Sous-titre')->maxLength(255),
+            Select::make('status')->label('Statut')
+                ->options(collect(ProjectStatus::cases())->mapWithKeys(
+                    fn (ProjectStatus $s) => [$s->value => $s->label()]
+                ))
+                ->required(),
+            TextInput::make('goal_amount')->label('Objectif (XCFA)')->numeric()->minValue(0),
+            Toggle::make('is_published')->label('Publié'),
+            RichEditor::make('description')->label('Description')->columnSpanFull(),
+        ]);
+    }
+}
