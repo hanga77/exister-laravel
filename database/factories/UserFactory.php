@@ -29,6 +29,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => \App\Enums\UserRole::Member,
             'remember_token' => Str::random(10),
         ];
     }
@@ -41,5 +42,20 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(['role' => \App\Enums\UserRole::Admin]);
+    }
+
+    public function editor(): static
+    {
+        return $this->state(['role' => \App\Enums\UserRole::Editor]);
+    }
+
+    public function referredBy(\App\Models\User $user): static
+    {
+        return $this->state(['referred_by' => $user->id]);
     }
 }
