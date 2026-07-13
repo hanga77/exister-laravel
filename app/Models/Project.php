@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DonationStatus;
 use App\Enums\ProjectStatus;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,19 @@ class Project extends Model
     public function updates(): HasMany
     {
         return $this->hasMany(ProjectUpdate::class);
+    }
+
+    public function donations(): HasMany
+    {
+        return $this->hasMany(Donation::class);
+    }
+
+    public function collectedAmount(): string
+    {
+        return number_format(
+            (float) $this->donations()->where('status', DonationStatus::Successful)->sum('amount'),
+            2, '.', ''
+        );
     }
 
     public function scopePublished(Builder $query): Builder
