@@ -33,4 +33,20 @@ class AdminResourcesTest extends TestCase
     {
         $this->get($url)->assertOk();
     }
+
+    public static function engagementIndexPages(): array
+    {
+        return [
+            ['/admin/donations'],
+            ['/admin/volunteers'],
+            ['/admin/newsletter-subscribers'],
+            ['/admin/contact-messages'],
+        ];
+    }
+
+    /** @dataProvider engagementIndexPages */
+    public function test_les_pages_d_index_engagement_repondent(string $url): void
+    {
+        $this->get($url)->assertOk();
+    }
 }
