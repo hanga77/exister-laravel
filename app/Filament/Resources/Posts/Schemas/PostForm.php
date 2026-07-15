@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Posts\Schemas;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -16,6 +17,11 @@ class PostForm
     {
         return $schema
             ->components([
+                SpatieMediaLibraryFileUpload::make('featured')
+                    ->label('Image mise en avant')
+                    ->collection('featured')
+                    ->image()
+                    ->imageEditor(),
                 TextInput::make('title')
                     ->label('Titre')
                     ->required(),

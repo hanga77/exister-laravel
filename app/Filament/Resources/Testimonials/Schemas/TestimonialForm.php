@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Testimonials\Schemas;
 
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -13,6 +14,11 @@ class TestimonialForm
     {
         return $schema
             ->components([
+                SpatieMediaLibraryFileUpload::make('photo')
+                    ->label('Photo')
+                    ->collection('photo')
+                    ->image()
+                    ->imageEditor(),
                 TextInput::make('author_name')
                     ->label('Nom de l\'auteur')
                     ->required(),
