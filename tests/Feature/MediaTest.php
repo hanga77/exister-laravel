@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Center;
+use App\Models\DonorGalleryImage;
 use App\Models\Event;
 use App\Models\Partner;
 use App\Models\Post;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,7 +19,7 @@ class MediaTest extends TestCase
 
     private function fixture(): string
     {
-        return __DIR__ . '/../fixtures/test-image.jpg';
+        return __DIR__.'/../fixtures/test-image.jpg';
     }
 
     public function test_un_partenaire_a_un_logo_unique(): void
@@ -56,5 +60,42 @@ class MediaTest extends TestCase
         $evenement->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('featured');
 
         $this->assertCount(1, $evenement->fresh()->getMedia('featured'));
+    }
+
+    public function test_un_centre_peut_avoir_plusieurs_photos_de_galerie(): void
+    {
+        $centre = Center::factory()->create();
+
+        $centre->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+        $centre->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+
+        $this->assertCount(2, $centre->fresh()->getMedia('gallery'));
+    }
+
+    public function test_un_membre_de_lequipe_a_une_photo_unique(): void
+    {
+        $membre = TeamMember::factory()->create();
+
+        $membre->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('photo');
+        $membre->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('photo');
+
+        $this->assertCount(1, $membre->fresh()->getMedia('photo'));
+    }
+
+    public function test_une_photo_de_la_galerie_donateurs_se_cree(): void
+    {
+        $photo = DonorGalleryImage::factory()->create();
+        $photo->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('image');
+
+        $this->assertCount(1, $photo->fresh()->getMedia('image'));
+    }
+
+    public function test_les_pages_admin_centre_equipe_et_galerie_donateurs_repondent(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get('/admin/centers')->assertOk();
+        $this->get('/admin/team-members')->assertOk();
+        $this->get('/admin/donor-gallery-images')->assertOk();
     }
 }
