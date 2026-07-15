@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class SeederTest extends TestCase
@@ -21,6 +22,21 @@ class SeederTest extends TestCase
         $this->assertSame(1, User::where('email', 'admin@exister-org.com')->count());
         $this->assertSame(UserRole::Admin, User::where('email', 'admin@exister-org.com')->first()->role);
         $this->assertSame(4, Project::count());
+        $this->assertNotNull(Page::where('slug', 'accueil')->first());
         $this->assertNotNull(Page::where('slug', 'a-propos')->first());
+    }
+
+    public function test_reseeder_ne_reinitialise_pas_le_mot_de_passe_admin_deja_change(): void
+    {
+        $this->seed();
+
+        $admin = User::where('email', 'admin@exister-org.com')->first();
+        $admin->update(['password' => 'MotDePasseChangeParLAdmin!']);
+
+        $this->seed();
+
+        $this->assertTrue(
+            Hash::check('MotDePasseChangeParLAdmin!', $admin->fresh()->password)
+        );
     }
 }

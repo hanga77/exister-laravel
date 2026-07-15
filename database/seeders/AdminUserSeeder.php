@@ -10,13 +10,20 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@exister-org.com'],
-            [
-                'name' => 'Administrateur Exister',
-                'password' => 'ChangezMoi!2026',
-                'role' => UserRole::Admin,
-            ],
-        );
+        $admin = User::firstOrNew(['email' => 'admin@exister-org.com']);
+        $isNewAdmin = ! $admin->exists;
+
+        $admin->fill([
+            'name' => 'Administrateur Exister',
+            'role' => UserRole::Admin,
+        ]);
+
+        // Le mot de passe n'est initialisé qu'à la création : un ré-exécution
+        // de db:seed ne doit jamais écraser un mot de passe déjà changé.
+        if ($isNewAdmin) {
+            $admin->password = env('ADMIN_SEED_PASSWORD', 'ChangezMoi!2026');
+        }
+
+        $admin->save();
     }
 }
