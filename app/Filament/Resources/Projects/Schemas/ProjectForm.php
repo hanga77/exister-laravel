@@ -24,6 +24,14 @@ class ProjectForm
                 ->required(),
             TextInput::make('goal_amount')->label('Objectif (XCFA)')->numeric()->minValue(0),
             Toggle::make('is_published')->label('Publié'),
+            Select::make('centers')
+                ->label('Orphelinats / foyers concernés')
+                ->relationship(titleAttribute: 'name')
+                ->multiple()
+                ->preload()
+                ->searchable()
+                ->required()
+                ->helperText('Un projet doit être associé à au moins un orphelinat.'),
             RichEditor::make('description')->label('Description')->columnSpanFull(),
             SpatieMediaLibraryFileUpload::make('featured')
                 ->label('Image phare')

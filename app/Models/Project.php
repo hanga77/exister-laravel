@@ -8,6 +8,7 @@ use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -41,6 +42,11 @@ class Project extends Model implements HasMedia
     public function donations(): HasMany
     {
         return $this->hasMany(Donation::class);
+    }
+
+    public function centers(): BelongsToMany
+    {
+        return $this->belongsToMany(Center::class);
     }
 
     public function collectedAmount(): string

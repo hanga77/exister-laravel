@@ -26,6 +26,7 @@ class AdminResourcesTest extends TestCase
             ['/admin/testimonials'],
             ['/admin/partners'],
             ['/admin/users'],
+            ['/admin/activities'],
         ];
     }
 

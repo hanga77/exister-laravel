@@ -21,6 +21,7 @@ class CenterFactory extends Factory
             'name' => fake()->unique()->company().' - Foyer',
             'city' => fake()->city(),
             'description' => fake()->paragraph(),
+            'residents_count' => fake()->numberBetween(10, 80),
         ];
     }
 }
