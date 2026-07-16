@@ -18,7 +18,11 @@ class DonorGalleryImageResource extends Resource
 {
     protected static ?string $model = DonorGalleryImage::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Orphelinats';
+
+    protected static ?int $navigationSort = 40;
 
     protected static ?string $modelLabel = 'Photo donateur';
 

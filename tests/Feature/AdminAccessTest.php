@@ -49,4 +49,15 @@ class AdminAccessTest extends TestCase
 
         $this->get('/admin/users')->assertOk();
     }
+
+    public function test_le_tableau_de_bord_affiche_le_nom_et_les_statistiques_exister(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('Exister')
+            ->assertSee('Fonds collectés')
+            ->assertSee('Orphelinats accompagnés');
+    }
 }

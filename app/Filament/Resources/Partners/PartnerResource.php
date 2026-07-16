@@ -18,7 +18,11 @@ class PartnerResource extends Resource
 {
     protected static ?string $model = Partner::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Contenu';
+
+    protected static ?int $navigationSort = 60;
 
     protected static ?string $modelLabel = 'Partenaire';
 

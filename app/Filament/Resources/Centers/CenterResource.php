@@ -18,7 +18,11 @@ class CenterResource extends Resource
 {
     protected static ?string $model = Center::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Orphelinats';
+
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $modelLabel = 'Centre';
 
