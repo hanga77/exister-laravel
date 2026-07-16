@@ -2,10 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DonationStatus;
 use App\Enums\ProjectStatus;
+use App\Filament\Resources\Projects\Pages\ListProjects;
+use App\Models\Donation;
 use App\Models\Project;
 use App\Models\ProjectUpdate;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ProjectTest extends TestCase
@@ -48,5 +53,17 @@ class ProjectTest extends TestCase
         $projet = Project::factory()->create(['status' => ProjectStatus::Ongoing]);
 
         $this->assertSame(ProjectStatus::Ongoing, $projet->fresh()->status);
+    }
+
+    public function test_la_table_admin_affiche_l_avancement_du_projet(): void
+    {
+        $projet = Project::factory()->create(['goal_amount' => 10000, 'currency' => 'XAF']);
+        Donation::factory()->for($projet)->create(['amount' => 5000, 'status' => DonationStatus::Successful]);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ListProjects::class)
+            ->assertSee('50 %')
+            ->assertSee('5 000 XAF');
     }
 }

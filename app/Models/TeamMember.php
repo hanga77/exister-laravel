@@ -15,7 +15,10 @@ class TeamMember extends Model implements HasMedia
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean'];
+        return [
+            'is_published' => 'boolean',
+            'is_leadership' => 'boolean',
+        ];
     }
 
     public function registerMediaCollections(): void

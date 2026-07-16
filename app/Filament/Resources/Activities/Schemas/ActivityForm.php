@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Activities\Schemas;
 use App\Enums\ActivityStatus;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -36,6 +37,13 @@ class ActivityForm
                     ->label('Date'),
                 Textarea::make('description')
                     ->label('Description')
+                    ->columnSpanFull(),
+                SpatieMediaLibraryFileUpload::make('gallery')
+                    ->label('Photos')
+                    ->collection('gallery')
+                    ->image()
+                    ->multiple()
+                    ->reorderable()
                     ->columnSpanFull(),
             ]);
     }

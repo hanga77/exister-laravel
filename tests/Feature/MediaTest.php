@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Activity;
 use App\Models\Center;
 use App\Models\DonorGalleryImage;
 use App\Models\Event;
@@ -82,6 +83,26 @@ class MediaTest extends TestCase
         $article->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('featured');
 
         $this->assertCount(1, $article->fresh()->getMedia('featured'));
+    }
+
+    public function test_un_article_peut_avoir_plusieurs_photos_supplementaires(): void
+    {
+        $article = Post::factory()->create();
+
+        $article->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+        $article->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+
+        $this->assertCount(2, $article->fresh()->getMedia('gallery'));
+    }
+
+    public function test_une_activite_peut_avoir_plusieurs_photos(): void
+    {
+        $activite = Activity::factory()->create();
+
+        $activite->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+        $activite->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+
+        $this->assertCount(2, $activite->fresh()->getMedia('gallery'));
     }
 
     public function test_un_evenement_a_une_image_mise_en_avant_unique(): void

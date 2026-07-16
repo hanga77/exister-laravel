@@ -17,6 +17,7 @@ class TeamMemberForm
                 TextInput::make('name')->label('Nom')->required()->maxLength(255),
                 TextInput::make('role_title')->label('Fonction')->maxLength(255),
                 Textarea::make('bio')->label('Biographie')->columnSpanFull(),
+                Toggle::make('is_leadership')->label('Membre dirigeant / responsable'),
                 Toggle::make('is_published')->label('Publié'),
                 SpatieMediaLibraryFileUpload::make('photo')
                     ->label('Photo')

@@ -6,6 +6,8 @@ use App\Enums\UserRole;
 use App\Models\Center;
 use App\Models\Page;
 use App\Models\Project;
+use App\Models\Setting;
+use App\Models\TeamMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -26,6 +28,18 @@ class SeederTest extends TestCase
         $this->assertSame(2, Center::count());
         $this->assertNotNull(Page::where('slug', 'accueil')->first());
         $this->assertNotNull(Page::where('slug', 'a-propos')->first());
+        $this->assertSame(8, TeamMember::count());
+        $this->assertSame('info.exister@gmail.com', Setting::current()->contact_email);
+    }
+
+    public function test_le_fondateur_est_seede_comme_responsable(): void
+    {
+        $this->seed();
+
+        $fondateur = TeamMember::where('name', 'Biloa Ludovic')->first();
+
+        $this->assertNotNull($fondateur);
+        $this->assertTrue($fondateur->is_leadership);
     }
 
     public function test_chaque_projet_seede_est_associe_a_au_moins_un_centre(): void

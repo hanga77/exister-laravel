@@ -19,6 +19,7 @@ class TeamMembersTable
                 SpatieMediaLibraryImageColumn::make('photo')->label('Photo')->collection('photo')->circular(),
                 TextColumn::make('name')->label('Nom')->searchable()->sortable(),
                 TextColumn::make('role_title')->label('Fonction'),
+                IconColumn::make('is_leadership')->label('Responsable')->boolean(),
                 IconColumn::make('is_published')->label('Publié')->boolean(),
             ])
             ->filters([

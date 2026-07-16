@@ -22,6 +22,12 @@ class PostForm
                     ->collection('featured')
                     ->image()
                     ->imageEditor(),
+                SpatieMediaLibraryFileUpload::make('gallery')
+                    ->label('Photos supplémentaires')
+                    ->collection('gallery')
+                    ->image()
+                    ->multiple()
+                    ->reorderable(),
                 TextInput::make('title')
                     ->label('Titre')
                     ->required(),
