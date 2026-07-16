@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -15,6 +16,11 @@ class PageForm
                 TextInput::make('title')
                     ->label('Titre')
                     ->required(),
+                SpatieMediaLibraryFileUpload::make('hero')
+                    ->label('Image de couverture')
+                    ->collection('hero')
+                    ->image()
+                    ->imageEditor(),
                 RichEditor::make('body')
                     ->label('Contenu')
                     ->columnSpanFull(),

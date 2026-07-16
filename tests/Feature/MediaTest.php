@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Center;
 use App\Models\DonorGalleryImage;
 use App\Models\Event;
+use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\User;
@@ -20,6 +22,36 @@ class MediaTest extends TestCase
     private function fixture(): string
     {
         return __DIR__.'/../fixtures/test-image.jpg';
+    }
+
+    public function test_un_projet_a_une_image_phare_unique(): void
+    {
+        $projet = Project::factory()->create();
+
+        $projet->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('featured');
+        $projet->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('featured');
+
+        $this->assertCount(1, $projet->fresh()->getMedia('featured'));
+    }
+
+    public function test_un_projet_peut_avoir_plusieurs_images_secondaires(): void
+    {
+        $projet = Project::factory()->create();
+
+        $projet->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+        $projet->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+
+        $this->assertCount(2, $projet->fresh()->getMedia('gallery'));
+    }
+
+    public function test_une_page_a_une_image_de_couverture_unique(): void
+    {
+        $page = Page::factory()->create();
+
+        $page->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('hero');
+        $page->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('hero');
+
+        $this->assertCount(1, $page->fresh()->getMedia('hero'));
     }
 
     public function test_un_partenaire_a_un_logo_unique(): void

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Projects\Schemas;
 use App\Enums\ProjectStatus;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
@@ -24,6 +25,17 @@ class ProjectForm
             TextInput::make('goal_amount')->label('Objectif (XCFA)')->numeric()->minValue(0),
             Toggle::make('is_published')->label('Publié'),
             RichEditor::make('description')->label('Description')->columnSpanFull(),
+            SpatieMediaLibraryFileUpload::make('featured')
+                ->label('Image phare')
+                ->collection('featured')
+                ->image()
+                ->imageEditor(),
+            SpatieMediaLibraryFileUpload::make('gallery')
+                ->label('Images secondaires')
+                ->collection('gallery')
+                ->image()
+                ->multiple()
+                ->reorderable(),
         ]);
     }
 }
