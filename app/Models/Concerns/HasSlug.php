@@ -14,7 +14,8 @@ trait HasSlug
                 return;
             }
 
-            $base = Str::slug($model->title);
+            $source = property_exists($model, 'slugSourceField') ? $model->slugSourceField : 'title';
+            $base = Str::slug($model->{$source});
             $slug = $base;
             $i = 2;
 

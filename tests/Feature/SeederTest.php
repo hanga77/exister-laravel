@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\Center;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\User;
@@ -22,8 +23,18 @@ class SeederTest extends TestCase
         $this->assertSame(1, User::where('email', 'admin@exister-org.com')->count());
         $this->assertSame(UserRole::Admin, User::where('email', 'admin@exister-org.com')->first()->role);
         $this->assertSame(4, Project::count());
+        $this->assertSame(2, Center::count());
         $this->assertNotNull(Page::where('slug', 'accueil')->first());
         $this->assertNotNull(Page::where('slug', 'a-propos')->first());
+    }
+
+    public function test_chaque_projet_seede_est_associe_a_au_moins_un_centre(): void
+    {
+        $this->seed();
+
+        Project::all()->each(
+            fn (Project $projet) => $this->assertGreaterThan(0, $projet->centers()->count())
+        );
     }
 
     public function test_reseeder_ne_reinitialise_pas_le_mot_de_passe_admin_deja_change(): void

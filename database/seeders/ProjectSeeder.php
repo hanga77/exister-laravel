@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\ProjectStatus;
+use App\Models\Center;
 use App\Models\Project;
 use Illuminate\Database\Seeder;
 
@@ -17,11 +18,16 @@ class ProjectSeeder extends Seeder
             ['Autonomie en électricité', 'Installations solaires pour les foyers accompagnés', ProjectStatus::Upcoming],
         ];
 
+        $centreIds = Center::query()->pluck('id');
+
         foreach ($projets as [$titre, $sousTitre, $statut]) {
-            Project::updateOrCreate(
+            $projet = Project::updateOrCreate(
                 ['title' => $titre],
                 ['subtitle' => $sousTitre, 'status' => $statut, 'is_published' => true],
             );
+
+            // Chaque projet doit être associé à au moins un orphelinat.
+            $projet->centers()->sync($centreIds);
         }
     }
 }

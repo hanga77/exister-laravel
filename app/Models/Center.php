@@ -16,6 +16,13 @@ class Center extends Model implements HasMedia
 
     protected $guarded = [];
 
+    protected string $slugSourceField = 'name';
+
+    protected function casts(): array
+    {
+        return ['residents_count' => 'integer'];
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('gallery');

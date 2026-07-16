@@ -35,4 +35,18 @@ class AdminAccessTest extends TestCase
     {
         $this->get('/admin')->assertRedirect();
     }
+
+    public function test_un_editeur_ne_peut_pas_gerer_les_utilisateurs(): void
+    {
+        $this->actingAs(User::factory()->editor()->create());
+
+        $this->get('/admin/users')->assertForbidden();
+    }
+
+    public function test_un_admin_peut_gerer_les_utilisateurs(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get('/admin/users')->assertOk();
+    }
 }

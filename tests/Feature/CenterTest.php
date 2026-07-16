@@ -23,6 +23,13 @@ class CenterTest extends TestCase
         $this->assertSame(42, $centre->fresh()->residents_count);
     }
 
+    public function test_le_slug_du_centre_est_genere_depuis_le_nom(): void
+    {
+        $centre = Center::factory()->create(['name' => 'Foyer Espérance']);
+
+        $this->assertSame('foyer-esperance', $centre->slug);
+    }
+
     public function test_un_centre_peut_etre_associe_a_plusieurs_projets(): void
     {
         $centre = Center::factory()->create();

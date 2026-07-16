@@ -114,9 +114,11 @@ class MediaTest extends TestCase
         $this->assertCount(1, $membre->fresh()->getMedia('photo'));
     }
 
-    public function test_une_photo_de_la_galerie_donateurs_se_cree(): void
+    public function test_une_photo_de_la_galerie_donateurs_est_unique(): void
     {
         $photo = DonorGalleryImage::factory()->create();
+
+        $photo->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('image');
         $photo->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('image');
 
         $this->assertCount(1, $photo->fresh()->getMedia('image'));
