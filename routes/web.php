@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CenterController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
@@ -15,8 +16,8 @@ Route::get('/actualites', [PostController::class, 'index'])->name('posts.index')
 Route::get('/actualites/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/evenements', [EventController::class, 'index'])->name('events.index');
 Route::get('/evenements/{event:slug}', [EventController::class, 'show'])->name('events.show');
-Route::get('/orphelinats', fn () => view('layouts.public'))->name('centers.index');
-Route::get('/orphelinats/{slug}', fn (string $slug) => view('layouts.public'))->name('centers.show');
+Route::get('/orphelinats', [CenterController::class, 'index'])->name('centers.index');
+Route::get('/orphelinats/{center:slug}', [CenterController::class, 'show'])->name('centers.show');
 Route::get('/galerie', fn () => view('layouts.public'))->name('gallery.index');
 Route::get('/a-propos', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
