@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,8 +10,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/projets', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projets/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
-Route::get('/actualites', fn () => view('layouts.public'))->name('posts.index');
-Route::get('/actualites/{slug}', fn (string $slug) => view('layouts.public'))->name('posts.show');
+Route::get('/actualites', [PostController::class, 'index'])->name('posts.index');
+Route::get('/actualites/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/evenements', fn () => view('layouts.public'))->name('events.index');
 Route::get('/orphelinats', fn () => view('layouts.public'))->name('centers.index');
 Route::get('/orphelinats/{slug}', fn (string $slug) => view('layouts.public'))->name('centers.show');
