@@ -59,9 +59,7 @@
                     @foreach ($project->updates as $update)
                         <div class="rounded-xl border border-brand-soft p-4">
                             <p class="font-semibold text-brand-dark">{{ $update->title }}</p>
-                            @if ($update->published_at)
-                                <p class="text-xs text-gray-500">{{ $update->published_at->format('d/m/Y') }}</p>
-                            @endif
+                            <p class="text-xs text-gray-500">{{ $update->published_at->format('d/m/Y') }}</p>
                             <div class="prose prose-sm mt-2 max-w-none">{!! $update->body !!}</div>
                         </div>
                     @endforeach
