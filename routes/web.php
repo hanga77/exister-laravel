@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CenterController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
@@ -18,7 +19,7 @@ Route::get('/evenements', [EventController::class, 'index'])->name('events.index
 Route::get('/evenements/{event:slug}', [EventController::class, 'show'])->name('events.show');
 Route::get('/orphelinats', [CenterController::class, 'index'])->name('centers.index');
 Route::get('/orphelinats/{center:slug}', [CenterController::class, 'show'])->name('centers.show');
-Route::get('/galerie', fn () => view('layouts.public'))->name('gallery.index');
+Route::get('/galerie', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/a-propos', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
 Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.store');
