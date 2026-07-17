@@ -21,7 +21,7 @@
     <section class="mx-auto max-w-6xl px-4 py-12">
         <div class="grid grid-cols-2 gap-6 text-center md:grid-cols-5">
             <div>
-                <p class="text-2xl font-bold text-brand-primary">{{ number_format($stats['funds_raised'], 0, ',', ' ') }} XAF</p>
+                <p class="text-2xl font-bold text-brand-primary">{{ number_format((float) $stats['funds_raised'], 0, ',', ' ') }} XAF</p>
                 <p class="text-sm text-gray-600">Fonds collectés</p>
             </div>
             <div>

@@ -16,7 +16,7 @@ class ExisterStatsWidget extends StatsOverviewWidget
         $stats = OrganizationStats::compute();
 
         return [
-            Stat::make('Fonds collectés', number_format($stats['funds_raised'], 0, ',', ' ').' XAF')
+            Stat::make('Fonds collectés', number_format((float) $stats['funds_raised'], 0, ',', ' ').' XAF')
                 ->icon(Heroicon::OutlinedBanknotes)
                 ->color('success'),
             Stat::make('Projets en cours', $stats['ongoing_projects'])

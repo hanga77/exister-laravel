@@ -13,7 +13,7 @@ use App\Models\Volunteer;
 final class OrganizationStats
 {
     /**
-     * @return array{funds_raised: float, ongoing_projects: int, centers: int, residents: int, approved_volunteers: int}
+     * @return array{funds_raised: string, ongoing_projects: int, centers: int, residents: int, approved_volunteers: int}
      */
     public static function compute(): array
     {
@@ -24,7 +24,7 @@ final class OrganizationStats
         );
 
         return [
-            'funds_raised' => (float) $fondsCollectes,
+            'funds_raised' => $fondsCollectes,
             'ongoing_projects' => Project::query()->where('status', ProjectStatus::Ongoing)->count(),
             'centers' => Center::query()->count(),
             'residents' => (int) Center::query()->sum('residents_count'),
