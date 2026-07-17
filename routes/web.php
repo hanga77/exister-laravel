@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -12,7 +13,8 @@ Route::get('/actualites/{slug}', fn (string $slug) => view('layouts.public'))->n
 Route::get('/evenements', fn () => view('layouts.public'))->name('events.index');
 Route::get('/orphelinats', fn () => view('layouts.public'))->name('centers.index');
 Route::get('/galerie', fn () => view('layouts.public'))->name('gallery.index');
-Route::get('/a-propos', fn () => view('layouts.public'))->name('about');
-Route::get('/contact', fn () => view('layouts.public'))->name('contact.show');
-Route::get('/faire-un-don', fn () => view('layouts.public'))->name('donate');
-Route::get('/devenir-benevole', fn () => view('layouts.public'))->name('volunteer');
+Route::get('/a-propos', [PageController::class, 'about'])->name('about');
+Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
+Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.store');
+Route::get('/faire-un-don', [PageController::class, 'donate'])->name('donate');
+Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('volunteer');
