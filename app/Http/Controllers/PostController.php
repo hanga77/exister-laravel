@@ -19,7 +19,7 @@ class PostController extends Controller
 
     public function show(Post $post): View
     {
-        abort_unless($post->published_at !== null && $post->published_at->isPast(), 404);
+        abort_unless(Post::published()->whereKey($post->id)->exists(), 404);
 
         return view('posts.show', ['post' => $post]);
     }

@@ -5,6 +5,7 @@ namespace Tests\Feature\Public;
 use App\Enums\PostType;
 use App\Models\Post;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class PostPublicTest extends TestCase
@@ -45,5 +46,33 @@ class PostPublicTest extends TestCase
             ->assertOk()
             ->assertSee('Distribution de vivres')
             ->assertSee('Contenu détaillé de la distribution.', false);
+    }
+
+    public function test_un_brouillon_renvoie_404(): void
+    {
+        $brouillon = Post::factory()->create(['published_at' => null]);
+
+        $this->get('/actualites/'.$brouillon->slug)->assertNotFound();
+    }
+
+    public function test_un_article_programme_dans_le_futur_renvoie_404(): void
+    {
+        $programme = Post::factory()->create(['published_at' => now()->addWeek()]);
+
+        $this->get('/actualites/'.$programme->slug)->assertNotFound();
+    }
+
+    public function test_un_article_publie_exactement_maintenant_est_visible(): void
+    {
+        $maintenant = Carbon::create(2026, 1, 1, 12, 0, 0);
+        Carbon::setTestNow($maintenant);
+
+        $article = Post::factory()->create(['published_at' => $maintenant]);
+
+        try {
+            $this->get('/actualites/'.$article->slug)->assertOk();
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }
