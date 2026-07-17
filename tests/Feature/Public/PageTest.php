@@ -19,19 +19,24 @@ class PageTest extends TestCase
             'title' => 'À propos',
             'body' => '<p>EXISTER a été créé pour soutenir les orphelinats.</p>',
         ]);
-        TeamMember::factory()->create(['name' => 'Biloa Ludovic', 'role_title' => 'Fondateur', 'is_leadership' => true, 'is_published' => true]);
-        TeamMember::factory()->create(['name' => 'Hanga Jean Francois', 'role_title' => 'IT Coordinator', 'is_leadership' => false, 'is_published' => true]);
+        // Noms délibérément inversés par rapport à l'ordre alphabétique et
+        // à l'ordre de création : si le contrôleur ne triait que par nom
+        // (ou par id), "Amina" apparaîtrait avant "Zowa" et ce test passerait
+        // même sans le tri par is_leadership. Le nommer ainsi force le test
+        // à réellement vérifier ce tri, pas une coïncidence alphabétique.
+        TeamMember::factory()->create(['name' => 'Amina Bénévole', 'role_title' => 'Bénévole', 'is_leadership' => false, 'is_published' => true]);
+        TeamMember::factory()->create(['name' => 'Zowa Responsable', 'role_title' => 'Fondateur', 'is_leadership' => true, 'is_published' => true]);
 
         $response = $this->get('/a-propos');
 
         $response->assertOk()
             ->assertSee('EXISTER a été créé pour soutenir les orphelinats.', false)
-            ->assertSee('Biloa Ludovic')
-            ->assertSee('Hanga Jean Francois');
+            ->assertSee('Amina Bénévole')
+            ->assertSee('Zowa Responsable');
 
-        $bilanPosition = strpos($response->getContent(), 'Biloa Ludovic');
-        $hangaPosition = strpos($response->getContent(), 'Hanga Jean Francois');
-        $this->assertLessThan($hangaPosition, $bilanPosition, 'les responsables doivent apparaître avant le reste de l\'équipe');
+        $responsablePosition = strpos($response->getContent(), 'Zowa Responsable');
+        $benevolePosition = strpos($response->getContent(), 'Amina Bénévole');
+        $this->assertLessThan($benevolePosition, $responsablePosition, 'les responsables doivent apparaître avant le reste de l\'équipe même si leur nom vient après alphabétiquement');
     }
 
     public function test_le_formulaire_de_contact_cree_un_message(): void
