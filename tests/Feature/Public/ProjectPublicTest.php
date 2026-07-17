@@ -49,4 +49,27 @@ class ProjectPublicTest extends TestCase
 
         $this->get('/projets/'.$projet->slug)->assertNotFound();
     }
+
+    public function test_les_mises_a_jour_non_publiees_ou_futures_ne_sont_pas_affichees(): void
+    {
+        $projet = Project::factory()->create(['is_published' => true]);
+        ProjectUpdate::factory()->for($projet)->create([
+            'title' => 'Mise à jour visible',
+            'published_at' => now()->subDay(),
+        ]);
+        ProjectUpdate::factory()->for($projet)->create([
+            'title' => 'Brouillon non publié',
+            'published_at' => null,
+        ]);
+        ProjectUpdate::factory()->for($projet)->create([
+            'title' => 'Mise à jour programmée',
+            'published_at' => now()->addWeek(),
+        ]);
+
+        $this->get('/projets/'.$projet->slug)
+            ->assertOk()
+            ->assertSee('Mise à jour visible')
+            ->assertDontSee('Brouillon non publié')
+            ->assertDontSee('Mise à jour programmée');
+    }
 }

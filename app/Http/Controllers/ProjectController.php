@@ -18,7 +18,13 @@ class ProjectController extends Controller
     {
         abort_unless($project->is_published, 404);
 
-        $project->load(['centers', 'updates' => fn ($query) => $query->latest('published_at')]);
+        $project->load([
+            'centers',
+            'updates' => fn ($query) => $query
+                ->whereNotNull('published_at')
+                ->where('published_at', '<=', now())
+                ->latest('published_at'),
+        ]);
 
         return view('projects.show', ['project' => $project]);
     }
