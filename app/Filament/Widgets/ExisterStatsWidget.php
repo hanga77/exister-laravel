@@ -2,13 +2,7 @@
 
 namespace App\Filament\Widgets;
 
-use App\Enums\DonationStatus;
-use App\Enums\ProjectStatus;
-use App\Enums\VolunteerStatus;
-use App\Models\Center;
-use App\Models\Donation;
-use App\Models\Project;
-use App\Models\Volunteer;
+use App\Support\OrganizationStats;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -19,26 +13,22 @@ class ExisterStatsWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $fondsCollectes = bcadd(
-            (string) Donation::query()->where('status', DonationStatus::Successful)->sum('amount'),
-            '0',
-            2
-        );
+        $stats = OrganizationStats::compute();
 
         return [
-            Stat::make('Fonds collectés', number_format((float) $fondsCollectes, 0, ',', ' ').' XAF')
+            Stat::make('Fonds collectés', number_format($stats['funds_raised'], 0, ',', ' ').' XAF')
                 ->icon(Heroicon::OutlinedBanknotes)
                 ->color('success'),
-            Stat::make('Projets en cours', Project::query()->where('status', ProjectStatus::Ongoing)->count())
+            Stat::make('Projets en cours', $stats['ongoing_projects'])
                 ->icon(Heroicon::OutlinedBriefcase)
                 ->color('primary'),
-            Stat::make('Orphelinats accompagnés', Center::query()->count())
+            Stat::make('Orphelinats accompagnés', $stats['centers'])
                 ->icon(Heroicon::OutlinedHome)
                 ->color('warning'),
-            Stat::make('Résidents accompagnés', (int) Center::query()->sum('residents_count'))
+            Stat::make('Résidents accompagnés', $stats['residents'])
                 ->icon(Heroicon::OutlinedUserGroup)
                 ->color('info'),
-            Stat::make('Bénévoles actifs', Volunteer::query()->where('status', VolunteerStatus::Approved)->count())
+            Stat::make('Bénévoles actifs', $stats['approved_volunteers'])
                 ->icon(Heroicon::OutlinedHandRaised)
                 ->color('success'),
         ];
