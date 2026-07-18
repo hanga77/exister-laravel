@@ -26,6 +26,7 @@ class Center extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('gallery');
+        $this->addMediaCollection('manager_photo')->singleFile();
     }
 
     public function projects(): BelongsToMany

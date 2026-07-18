@@ -72,4 +72,13 @@ class ProjectPublicTest extends TestCase
             ->assertDontSee('Brouillon non publié')
             ->assertDontSee('Mise à jour programmée');
     }
+
+    public function test_la_fiche_projet_a_un_lien_de_retour_vers_la_liste(): void
+    {
+        $projet = Project::factory()->create(['is_published' => true]);
+
+        $this->get('/projets/'.$projet->slug)
+            ->assertOk()
+            ->assertSee(route('projects.index'), false);
+    }
 }

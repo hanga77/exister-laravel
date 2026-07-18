@@ -51,6 +51,15 @@ class SeederTest extends TestCase
         );
     }
 
+    public function test_chaque_centre_seede_a_un_responsable(): void
+    {
+        $this->seed();
+
+        Center::all()->each(
+            fn (Center $centre) => $this->assertNotNull($centre->manager_name)
+        );
+    }
+
     public function test_reseeder_ne_reinitialise_pas_le_mot_de_passe_admin_deja_change(): void
     {
         $this->seed();

@@ -44,4 +44,13 @@ class EventPublicTest extends TestCase
             ->assertSee('Journée portes ouvertes')
             ->assertSee('Yaoundé');
     }
+
+    public function test_la_fiche_evenement_a_un_lien_de_retour_vers_la_liste(): void
+    {
+        $evenement = Event::factory()->create();
+
+        $this->get('/evenements/'.$evenement->slug)
+            ->assertOk()
+            ->assertSee(route('events.index'), false);
+    }
 }

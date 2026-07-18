@@ -17,6 +17,7 @@ class CentersTable
                 TextColumn::make('name')->label('Nom')->searchable()->sortable(),
                 TextColumn::make('city')->label('Ville')->searchable(),
                 TextColumn::make('residents_count')->label('Effectif')->numeric()->sortable(),
+                TextColumn::make('manager_name')->label('Responsable')->searchable(),
                 TextColumn::make('projects_count')->label('Projets')->counts('projects'),
                 TextColumn::make('updated_at')->label('Modifié le')->dateTime('d/m/Y H:i')->sortable(),
             ])

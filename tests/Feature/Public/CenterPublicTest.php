@@ -39,4 +39,23 @@ class CenterPublicTest extends TestCase
             ->assertSee('Distribution de vivres')
             ->assertSee('Rénovation prévue');
     }
+
+    public function test_la_fiche_centre_affiche_le_nom_du_responsable(): void
+    {
+        $centre = Center::factory()->create(['manager_name' => 'Foko Paul']);
+
+        $this->get('/orphelinats/'.$centre->slug)
+            ->assertOk()
+            ->assertSee('Foko Paul')
+            ->assertSee('Responsable du centre');
+    }
+
+    public function test_la_fiche_centre_a_un_lien_de_retour_vers_la_liste(): void
+    {
+        $centre = Center::factory()->create();
+
+        $this->get('/orphelinats/'.$centre->slug)
+            ->assertOk()
+            ->assertSee(route('centers.index'), false);
+    }
 }

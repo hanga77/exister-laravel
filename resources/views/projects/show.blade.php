@@ -2,7 +2,11 @@
 
 @section('content')
     <section class="mx-auto max-w-4xl px-4 py-12">
-        <h1 class="text-3xl font-bold text-brand-dark">{{ $project->title }}</h1>
+        <a href="{{ route('projects.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-brand-primary hover:underline">
+            &larr; Retour aux projets
+        </a>
+
+        <h1 class="mt-4 text-3xl font-bold text-brand-dark">{{ $project->title }}</h1>
         <p class="mt-2 text-lg text-gray-600">{{ $project->subtitle }}</p>
 
         @if ($project->getFirstMediaUrl('featured'))

@@ -10,14 +10,14 @@ class CenterSeeder extends Seeder
     public function run(): void
     {
         $centres = [
-            ['Foyer Espérance', 'Yaoundé', 35],
-            ['Orphelinat Saint-Vincent', 'Douala', 48],
+            ['Foyer Espérance', 'Yaoundé', 35, 'Mireille Ndongo'],
+            ['Orphelinat Saint-Vincent', 'Douala', 48, 'Samuel Owona'],
         ];
 
-        foreach ($centres as [$nom, $ville, $effectif]) {
+        foreach ($centres as [$nom, $ville, $effectif, $responsable]) {
             Center::updateOrCreate(
                 ['name' => $nom],
-                ['city' => $ville, 'residents_count' => $effectif],
+                ['city' => $ville, 'residents_count' => $effectif, 'manager_name' => $responsable],
             );
         }
     }

@@ -75,4 +75,13 @@ class PostPublicTest extends TestCase
             Carbon::setTestNow();
         }
     }
+
+    public function test_la_fiche_article_a_un_lien_de_retour_vers_la_liste(): void
+    {
+        $article = Post::factory()->create();
+
+        $this->get('/actualites/'.$article->slug)
+            ->assertOk()
+            ->assertSee(route('posts.index'), false);
+    }
 }

@@ -2,7 +2,11 @@
 
 @section('content')
     <section class="mx-auto max-w-3xl px-4 py-12">
-        <h1 class="text-3xl font-bold text-brand-dark">{{ $post->title }}</h1>
+        <a href="{{ route('posts.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-brand-primary hover:underline">
+            &larr; Retour aux actualités
+        </a>
+
+        <h1 class="mt-4 text-3xl font-bold text-brand-dark">{{ $post->title }}</h1>
         @if ($post->published_at)
             <p class="mt-2 text-sm text-gray-500">{{ $post->published_at->format('d/m/Y') }}</p>
         @endif

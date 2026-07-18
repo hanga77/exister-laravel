@@ -2,7 +2,11 @@
 
 @section('content')
     <section class="mx-auto max-w-4xl px-4 py-12">
-        <h1 class="text-3xl font-bold text-brand-dark">{{ $center->name }}</h1>
+        <a href="{{ route('centers.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-brand-primary hover:underline">
+            &larr; Retour aux orphelinats
+        </a>
+
+        <h1 class="mt-4 text-3xl font-bold text-brand-dark">{{ $center->name }}</h1>
         <p class="mt-2 text-gray-600">{{ $center->city }}</p>
         @if ($center->residents_count)
             <p class="mt-1 font-semibold text-brand-primary">{{ $center->residents_count }} résidents accompagnés</p>
@@ -17,6 +21,18 @@
                 @foreach ($center->getMedia('gallery') as $media)
                     <img src="{{ $media->getUrl() }}" alt="{{ $center->name }}" class="h-40 w-full rounded-lg object-cover">
                 @endforeach
+            </div>
+        @endif
+
+        @if ($center->manager_name || $center->getFirstMediaUrl('manager_photo'))
+            <div class="mt-8 flex items-center gap-4 rounded-xl bg-brand-soft p-4">
+                @if ($center->getFirstMediaUrl('manager_photo'))
+                    <img src="{{ $center->getFirstMediaUrl('manager_photo') }}" alt="{{ $center->manager_name }}" class="h-16 w-16 rounded-full object-cover">
+                @endif
+                <div>
+                    <p class="text-xs text-gray-500">Responsable du centre</p>
+                    <p class="font-semibold text-brand-dark">{{ $center->manager_name }}</p>
+                </div>
             </div>
         @endif
 
