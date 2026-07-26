@@ -6,7 +6,7 @@
     @endif
     <h3 class="text-lg font-semibold text-brand-dark">{{ $project->title }}</h3>
     <p class="mt-1 text-sm text-gray-600">{{ $project->subtitle }}</p>
-    @if ($project->goal_amount)
+    @if ((float) $project->goal_amount > 0)
         @php
             $pourcentage = min(100, (int) round(((float) $project->collectedAmount() / (float) $project->goal_amount) * 100));
         @endphp

@@ -11,6 +11,7 @@ class PostController extends Controller
     {
         return view('posts.index', [
             'posts' => Post::published()
+                ->with('media')
                 ->orderByDesc('is_pinned')
                 ->orderByDesc('published_at')
                 ->paginate(12),

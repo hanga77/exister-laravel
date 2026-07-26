@@ -11,7 +11,7 @@ class CenterController extends Controller
     public function index(): View
     {
         return view('centers.index', [
-            'centers' => Center::orderBy('name')->get(),
+            'centers' => Center::with('media')->orderBy('name')->get(),
         ]);
     }
 

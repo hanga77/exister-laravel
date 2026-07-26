@@ -46,4 +46,14 @@ class GalleryTest extends TestCase
             ->assertOk()
             ->assertSee('Merci à nos donateurs');
     }
+
+    public function test_le_filtre_donateurs_n_affiche_pas_les_photos_non_publiees(): void
+    {
+        $photo = DonorGalleryImage::factory()->create(['caption' => 'Brouillon non publié', 'is_published' => false]);
+        $photo->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('image');
+
+        $this->get('/galerie?filtre=donateurs')
+            ->assertOk()
+            ->assertDontSee('Brouillon non publié');
+    }
 }

@@ -23,12 +23,22 @@ class EventPublicTest extends TestCase
             'ends_at' => now()->subWeeks(2)->addHours(3),
         ]);
 
-        $this->get('/evenements')
-            ->assertOk()
-            ->assertSee('Collecte à venir')
-            ->assertSee('Collecte passée')
-            ->assertSee('À venir')
-            ->assertSee('Passés');
+        $response = $this->get('/evenements');
+        $response->assertOk();
+
+        // Vérifie que chaque événement apparaît sous la bonne rubrique, pas
+        // seulement que les deux titres et les deux intitulés de section
+        // existent quelque part dans la page (ce qui passerait même si le
+        // regroupement par statut était inversé ou cassé).
+        $content = $response->getContent();
+        $aVenirPosition = strpos($content, 'À venir');
+        $collecteAVenirPosition = strpos($content, 'Collecte à venir');
+        $passesPosition = strpos($content, 'Passés');
+        $collectePasseePosition = strpos($content, 'Collecte passée');
+
+        $this->assertLessThan($collecteAVenirPosition, $aVenirPosition, "l'événement à venir doit apparaître sous la rubrique « À venir »");
+        $this->assertLessThan($passesPosition, $collecteAVenirPosition, "l'événement à venir ne doit pas apparaître sous la rubrique « Passés »");
+        $this->assertLessThan($collectePasseePosition, $passesPosition, "l'événement passé doit apparaître sous la rubrique « Passés »");
     }
 
     public function test_la_fiche_evenement_affiche_le_detail(): void

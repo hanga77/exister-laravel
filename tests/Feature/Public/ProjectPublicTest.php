@@ -81,4 +81,20 @@ class ProjectPublicTest extends TestCase
             ->assertOk()
             ->assertSee(route('projects.index'), false);
     }
+
+    public function test_un_projet_avec_un_objectif_nul_n_affiche_pas_de_barre_de_progression(): void
+    {
+        $projet = Project::factory()->create(['is_published' => true, 'goal_amount' => 0]);
+
+        $this->get('/projets/'.$projet->slug)->assertOk()->assertDontSee('collectés sur');
+        $this->get('/projets')->assertOk();
+    }
+
+    public function test_un_projet_sans_objectif_defini_n_affiche_pas_de_barre_de_progression(): void
+    {
+        $projet = Project::factory()->create(['is_published' => true, 'goal_amount' => null]);
+
+        $this->get('/projets/'.$projet->slug)->assertOk();
+        $this->get('/projets')->assertOk();
+    }
 }

@@ -10,7 +10,7 @@ class ProjectController extends Controller
     public function index(): View
     {
         return view('projects.index', [
-            'projects' => Project::published()->latest('updated_at')->paginate(12),
+            'projects' => Project::published()->with('media')->latest('updated_at')->paginate(12),
         ]);
     }
 

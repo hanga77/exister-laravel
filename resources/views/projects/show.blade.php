@@ -13,7 +13,7 @@
             <img src="{{ $project->getFirstMediaUrl('featured') }}" alt="{{ $project->title }}" class="mt-6 w-full rounded-xl object-cover">
         @endif
 
-        @if ($project->goal_amount)
+        @if ((float) $project->goal_amount > 0)
             @php
                 $pourcentage = min(100, (int) round(((float) $project->collectedAmount() / (float) $project->goal_amount) * 100));
             @endphp
