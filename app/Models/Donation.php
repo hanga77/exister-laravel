@@ -29,4 +29,9 @@ class Donation extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    public function pledge(): BelongsTo
+    {
+        return $this->belongsTo(DonationPledge::class, 'donation_pledge_id');
+    }
 }
