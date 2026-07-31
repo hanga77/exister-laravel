@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'campay' => [
+        'base_url' => env('CAMPAY_BASE_URL', 'https://demo.campay.net'),
+        'username' => env('CAMPAY_USERNAME'),
+        'password' => env('CAMPAY_PASSWORD'),
+    ],
+
 ];
