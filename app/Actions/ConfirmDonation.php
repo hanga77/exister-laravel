@@ -3,7 +3,9 @@
 namespace App\Actions;
 
 use App\Enums\DonationStatus;
+use App\Mail\DonationReceived;
 use App\Models\Donation;
+use Illuminate\Support\Facades\Mail;
 
 class ConfirmDonation
 {
@@ -14,16 +16,22 @@ class ConfirmDonation
             return;
         }
 
-        $donation->status = match ($providerStatus) {
+        $newStatus = match ($providerStatus) {
             'SUCCESSFUL' => DonationStatus::Successful,
             'FAILED' => DonationStatus::Failed,
             default => DonationStatus::Pending,
         };
 
-        if ($donation->status === DonationStatus::Successful) {
+        $donation->status = $newStatus;
+
+        if ($newStatus === DonationStatus::Successful) {
             $donation->paid_at = now();
         }
 
         $donation->save();
+
+        if ($newStatus === DonationStatus::Successful && $donation->donor_email) {
+            Mail::to($donation->donor_email)->send(new DonationReceived($donation));
+        }
     }
 }
