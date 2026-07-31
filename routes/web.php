@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\Webhooks\CamPayWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -28,3 +29,5 @@ Route::get('/faire-un-don', [DonationController::class, 'show'])->name('donate.s
 Route::post('/faire-un-don', [DonationController::class, 'store'])->name('donate.store');
 Route::get('/dons/retour', [DonationController::class, 'returned'])->name('donate.return');
 Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('volunteer');
+
+Route::post('/webhooks/campay', CamPayWebhookController::class);
