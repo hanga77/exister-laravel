@@ -30,7 +30,7 @@ class DonationReceiptTest extends TestCase
         Mail::assertSent(DonationReceived::class, function (DonationReceived $mail) use ($don) {
             return $mail->hasTo('marie@example.com')
                 && $mail->donation->is($don)
-                && count($mail->attachments) === 1;
+                && count($mail->attachments()) === 1;
         });
     }
 
@@ -62,5 +62,24 @@ class DonationReceiptTest extends TestCase
         app(ConfirmDonation::class)->handle($don, 'FAILED');
 
         Mail::assertNothingSent();
+    }
+
+    public function test_le_recu_pdf_est_reellement_joint_hors_mail_fake(): void
+    {
+        // Sans Mail::fake() : reproduit exactement ce qui se passe lors d'un envoi reel,
+        // pour garantir que le PDF n'est pas uniquement genere sous simulation de test.
+        $don = Donation::factory()->create([
+            'reference' => 'EXI-TESTPDF01',
+            'status' => DonationStatus::Successful,
+            'paid_at' => now(),
+        ]);
+
+        $mail = new DonationReceived($don);
+
+        $attachments = $mail->attachments();
+
+        $this->assertCount(1, $attachments);
+        $this->assertSame('recu-don-EXI-TESTPDF01.pdf', $attachments[0]->as);
+        $this->assertSame('application/pdf', $attachments[0]->mime);
     }
 }
