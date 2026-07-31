@@ -101,4 +101,31 @@ class DonationTest extends TestCase
     {
         $this->get('/dons/retour')->assertOk()->assertSee('confirmation');
     }
+
+    public function test_un_echec_campay_marque_le_don_echoue_et_annule_l_engagement_sans_planter(): void
+    {
+        Http::fake([
+            '*/api/token/' => Http::response(['detail' => 'invalid credentials'], 401),
+        ]);
+
+        $response = $this->post('/faire-un-don', [
+            'donor_name' => 'Marie Curie',
+            'donor_email' => 'marie@example.com',
+            'donor_phone' => '+237600000000',
+            'amount' => 5000,
+            'channel' => DonationChannel::MobileMoney->value,
+            'frequency' => 'monthly',
+        ]);
+
+        $response->assertSessionHasErrors('amount');
+
+        $this->assertDatabaseHas('donations', [
+            'donor_name' => 'Marie Curie',
+            'status' => DonationStatus::Failed->value,
+        ]);
+
+        $this->assertDatabaseHas('donation_pledges', [
+            'status' => \App\Enums\DonationPledgeStatus::Cancelled->value,
+        ]);
+    }
 }

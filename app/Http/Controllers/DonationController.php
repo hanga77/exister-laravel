@@ -67,19 +67,28 @@ class DonationController extends Controller
 
         [$firstName, $lastName] = $this->splitName($data['donor_name']);
 
-        $result = $campay->getPaymentLink([
-            'amount' => (string) $data['amount'],
-            'currency' => 'XAF',
-            'description' => 'Don Exister',
-            'external_reference' => $reference,
-            'redirect_url' => route('donate.return'),
-            'failure_redirect_url' => route('donate.return'),
-            'from' => $data['donor_phone'],
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'email' => $data['donor_email'],
-            'payment_options' => 'MOMO,OM',
-        ]);
+        try {
+            $result = $campay->getPaymentLink([
+                'amount' => (string) $data['amount'],
+                'currency' => 'XAF',
+                'description' => 'Don Exister',
+                'external_reference' => $reference,
+                'redirect_url' => route('donate.return'),
+                'failure_redirect_url' => route('donate.return'),
+                'from' => $data['donor_phone'],
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $data['donor_email'],
+                'payment_options' => 'MOMO,OM',
+            ]);
+        } catch (\RuntimeException) {
+            $donation->update(['status' => DonationStatus::Failed]);
+            $pledge?->update(['status' => DonationPledgeStatus::Cancelled]);
+
+            return back()->withInput()->withErrors([
+                'amount' => "Le service de paiement CamPay est momentanément indisponible. Merci de réessayer dans quelques instants.",
+            ]);
+        }
 
         $donation->update(['provider_reference' => $result['reference']]);
 
