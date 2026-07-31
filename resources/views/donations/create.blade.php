@@ -1,0 +1,89 @@
+@extends('layouts.public')
+
+@section('content')
+    <section class="mx-auto max-w-2xl px-4 py-16">
+        <h1 class="text-3xl font-bold text-brand-dark">Faire un don</h1>
+        <p class="mt-2 text-gray-600">Chaque contribution aide directement les orphelinats que nous accompagnons.</p>
+
+        <form method="POST" action="{{ route('donate.store') }}" class="mt-8 space-y-6">
+            @csrf
+
+            <div>
+                <label class="block text-sm font-medium text-brand-dark">Projet à soutenir (optionnel)</label>
+                <select name="project_id" class="mt-1 w-full rounded-lg border-gray-300">
+                    <option value="">Don général</option>
+                    @foreach ($projects as $project)
+                        <option value="{{ $project->id }}" @selected(old('project_id') == $project->id)>{{ $project->title }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <span class="block text-sm font-medium text-brand-dark">Canal de paiement</span>
+                <div class="mt-2 flex gap-4">
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="channel" value="mobile_money" checked>
+                        Mobile Money
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <span class="block text-sm font-medium text-brand-dark">Montant (XAF)</span>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach ([1000, 5000, 10000, 25000] as $suggestion)
+                        <button type="button" class="montant-suggere rounded-full border border-brand-primary px-4 py-1 text-sm text-brand-primary" data-montant="{{ $suggestion }}">
+                            {{ number_format($suggestion, 0, ',', ' ') }} XAF
+                        </button>
+                    @endforeach
+                </div>
+                <input type="number" name="amount" id="amount" min="500" value="{{ old('amount') }}" class="mt-3 w-full rounded-lg border-gray-300" placeholder="Montant personnalisé">
+                @error('amount') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <span class="block text-sm font-medium text-brand-dark">Fréquence</span>
+                <div class="mt-2 flex gap-4">
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="frequency" value="once" checked>
+                        Ponctuel
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="frequency" value="monthly">
+                        Tous les mois
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-brand-dark">Nom complet</label>
+                <input type="text" name="donor_name" value="{{ old('donor_name') }}" class="mt-1 w-full rounded-lg border-gray-300">
+                @error('donor_name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-brand-dark">Email</label>
+                <input type="email" name="donor_email" value="{{ old('donor_email') }}" class="mt-1 w-full rounded-lg border-gray-300">
+                @error('donor_email') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-brand-dark">Téléphone mobile money</label>
+                <input type="text" name="donor_phone" value="{{ old('donor_phone') }}" class="mt-1 w-full rounded-lg border-gray-300" placeholder="+237...">
+                @error('donor_phone') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <button type="submit" class="rounded-full bg-brand-primary px-6 py-3 font-semibold text-white hover:bg-brand-dark">
+                Continuer vers le paiement
+            </button>
+        </form>
+    </section>
+
+    <script>
+        document.querySelectorAll('.montant-suggere').forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                document.getElementById('amount').value = bouton.dataset.montant;
+            });
+        });
+    </script>
+@endsection

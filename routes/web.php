@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CenterController;
+use App\Http\Controllers\DonationController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
@@ -23,5 +24,7 @@ Route::get('/galerie', [GalleryController::class, 'index'])->name('gallery.index
 Route::get('/a-propos', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
 Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.store');
-Route::get('/faire-un-don', [PageController::class, 'donate'])->name('donate');
+Route::get('/faire-un-don', [DonationController::class, 'show'])->name('donate.show');
+Route::post('/faire-un-don', [DonationController::class, 'store'])->name('donate.store');
+Route::get('/dons/retour', [DonationController::class, 'returned'])->name('donate.return');
 Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('volunteer');

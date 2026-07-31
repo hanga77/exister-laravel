@@ -8,7 +8,7 @@
             </h1>
             <p class="mt-4 text-lg text-brand-dark/80">{{ $missionExcerpt }}</p>
             <div class="mt-8 flex justify-center gap-4">
-                <a href="{{ route('donate') }}" class="rounded-full bg-brand-primary px-6 py-3 font-semibold text-white hover:bg-brand-dark">
+                <a href="{{ route('donate.show') }}" class="rounded-full bg-brand-primary px-6 py-3 font-semibold text-white hover:bg-brand-dark">
                     Faire un don
                 </a>
                 <a href="{{ route('volunteer') }}" class="rounded-full border border-brand-primary px-6 py-3 font-semibold text-brand-primary hover:bg-white">

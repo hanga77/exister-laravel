@@ -52,15 +52,6 @@ class PageController extends Controller
         return redirect()->route('contact.show')->with('status', 'Votre message a bien été envoyé, nous vous répondrons rapidement.');
     }
 
-    public function donate(): View
-    {
-        return view('pages.coming-soon', [
-            'title' => 'Faire un don',
-            'heading' => 'Le paiement en ligne arrive bientôt',
-            'message' => 'En attendant la mise en ligne du paiement par mobile money et carte bancaire, vous pouvez nous contacter directement pour faire un don.',
-        ]);
-    }
-
     public function volunteer(): View
     {
         return view('pages.coming-soon', [

@@ -19,7 +19,7 @@
             <a href="{{ route('contact.show') }}" class="hover:text-brand-primary">Contact</a>
         </nav>
         <a
-            href="{{ route('donate') }}"
+            href="{{ route('donate.show') }}"
             class="rounded-full bg-brand-primary px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
         >
             Faire un don
