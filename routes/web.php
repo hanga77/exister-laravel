@@ -9,6 +9,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Webhooks\CamPayWebhookController;
+use App\Http\Controllers\Webhooks\PayPalWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -31,3 +32,4 @@ Route::get('/dons/retour', [DonationController::class, 'returned'])->name('donat
 Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('volunteer');
 
 Route::post('/webhooks/campay', CamPayWebhookController::class);
+Route::post('/webhooks/paypal', PayPalWebhookController::class);

@@ -9,6 +9,7 @@ use App\Models\Donation;
 use App\Models\DonationPledge;
 use App\Models\Project;
 use App\Services\Payments\CamPayGateway;
+use App\Services\Payments\PayPalGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,28 +24,35 @@ class DonationController extends Controller
         ]);
     }
 
-    public function store(Request $request, CamPayGateway $campay): RedirectResponse
+    public function store(Request $request, CamPayGateway $campay, PayPalGateway $paypal): RedirectResponse
     {
         $data = $request->validate([
             'donor_name' => ['required', 'string', 'max:255'],
             'donor_email' => ['required', 'email', 'max:255'],
             'donor_phone' => ['required', 'string', 'max:30'],
-            'amount' => ['required', 'numeric', 'min:500'],
-            'channel' => ['required', 'in:mobile_money'],
+            'amount' => ['required', 'numeric', 'min:1'],
+            'channel' => ['required', 'in:mobile_money,paypal'],
             'frequency' => ['required', 'in:once,monthly'],
             'project_id' => ['nullable', 'exists:projects,id'],
         ]);
 
+        $isPaypal = $data['channel'] === DonationChannel::Paypal->value;
+        $currency = $isPaypal ? 'EUR' : 'XAF';
+
+        if (! $isPaypal && $data['amount'] < 500) {
+            return back()->withErrors(['amount' => 'Le montant minimum est de 500 XAF.'])->withInput();
+        }
+
         $reference = 'EXI-'.strtoupper(Str::random(10));
 
         $pledge = null;
-        if ($data['frequency'] === 'monthly') {
+        if ($data['frequency'] === 'monthly' && ! $isPaypal) {
             $pledge = DonationPledge::create([
                 'donor_name' => $data['donor_name'],
                 'donor_email' => $data['donor_email'],
                 'donor_phone' => $data['donor_phone'],
                 'amount' => $data['amount'],
-                'currency' => 'XAF',
+                'currency' => $currency,
                 'channel' => DonationChannel::MobileMoney,
                 'status' => DonationPledgeStatus::Active,
                 'project_id' => $data['project_id'] ?? null,
@@ -58,12 +66,34 @@ class DonationController extends Controller
             'donor_email' => $data['donor_email'],
             'donor_phone' => $data['donor_phone'],
             'amount' => $data['amount'],
-            'currency' => 'XAF',
-            'channel' => DonationChannel::MobileMoney,
+            'currency' => $currency,
+            'channel' => $isPaypal ? DonationChannel::Paypal : DonationChannel::MobileMoney,
             'status' => DonationStatus::Pending,
             'project_id' => $data['project_id'] ?? null,
             'donation_pledge_id' => $pledge?->id,
         ]);
+
+        if ($isPaypal) {
+            try {
+                $result = $paypal->createOrder([
+                    'amount' => number_format((float) $data['amount'], 2, '.', ''),
+                    'currency' => 'EUR',
+                    'reference' => $reference,
+                    'return_url' => route('donate.return'),
+                    'cancel_url' => route('donate.return'),
+                ]);
+            } catch (\RuntimeException) {
+                $donation->update(['status' => DonationStatus::Failed]);
+
+                return back()->withInput()->withErrors([
+                    'amount' => "Le service de paiement PayPal est momentanément indisponible. Merci de réessayer dans quelques instants.",
+                ]);
+            }
+
+            $donation->update(['provider_reference' => $result['order_id']]);
+
+            return redirect()->away($result['approve_url']);
+        }
 
         [$firstName, $lastName] = $this->splitName($data['donor_name']);
 

@@ -102,6 +102,38 @@ class DonationTest extends TestCase
         $this->get('/dons/retour')->assertOk()->assertSee('confirmation');
     }
 
+    public function test_un_don_ponctuel_paypal_cree_une_donation_pending_et_redirige_vers_paypal(): void
+    {
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['access_token' => 'fake-token'], 200),
+            '*/v2/checkout/orders' => Http::response([
+                'id' => 'ORDER-XYZ',
+                'links' => [
+                    ['rel' => 'approve', 'href' => 'https://www.sandbox.paypal.com/checkoutnow?token=ORDER-XYZ'],
+                ],
+            ], 201),
+        ]);
+
+        $response = $this->post('/faire-un-don', [
+            'donor_name' => 'Marie Curie',
+            'donor_email' => 'marie@example.com',
+            'donor_phone' => '+237600000000',
+            'amount' => 20,
+            'channel' => \App\Enums\DonationChannel::Paypal->value,
+            'frequency' => 'once',
+        ]);
+
+        $response->assertRedirect('https://www.sandbox.paypal.com/checkoutnow?token=ORDER-XYZ');
+
+        $this->assertDatabaseHas('donations', [
+            'donor_name' => 'Marie Curie',
+            'amount' => '20.00',
+            'currency' => 'EUR',
+            'channel' => \App\Enums\DonationChannel::Paypal->value,
+            'provider_reference' => 'ORDER-XYZ',
+        ]);
+    }
+
     public function test_un_echec_campay_marque_le_don_echoue_et_annule_l_engagement_sans_planter(): void
     {
         Http::fake([

@@ -25,6 +25,10 @@
                         <input type="radio" name="channel" value="mobile_money" checked>
                         Mobile Money
                     </label>
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="channel" value="paypal">
+                        PayPal
+                    </label>
                 </div>
             </div>
 
