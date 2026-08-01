@@ -8,6 +8,8 @@ use App\Enums\DonationStatus;
 use App\Models\Donation;
 use App\Services\Payments\CamPayGateway;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class RecheckPendingCamPayDonations extends Command
 {
@@ -25,8 +27,16 @@ class RecheckPendingCamPayDonations extends Command
             ->get();
 
         foreach ($donations as $donation) {
-            $status = $campay->getTransactionStatus($donation->provider_reference);
-            $confirmDonation->handle($donation, $status);
+            try {
+                $status = $campay->getTransactionStatus($donation->provider_reference);
+                $confirmDonation->handle($donation, $status);
+            } catch (Throwable $e) {
+                Log::warning('Échec de la revérification CamPay pour un don en attente.', [
+                    'donation_id' => $donation->id,
+                    'provider_reference' => $donation->provider_reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         return self::SUCCESS;

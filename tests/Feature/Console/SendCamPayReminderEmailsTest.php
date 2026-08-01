@@ -67,4 +67,37 @@ class SendCamPayReminderEmailsTest extends TestCase
 
         Mail::assertNothingSent();
     }
+
+    public function test_l_echec_d_un_engagement_n_empeche_pas_le_rappel_des_autres_et_ne_fait_pas_avancer_sa_date(): void
+    {
+        Mail::fake();
+        Http::fake([
+            '*/api/token/' => Http::response(['token' => 'fake-token'], 200),
+            '*/api/get_payment_link/' => Http::sequence()
+                ->push(['detail' => 'erreur serveur'], 500)
+                ->push([
+                    'link' => 'https://demo.campay.net/pay/reminder-ok',
+                    'reference' => 'CAMPAY-REMINDER-OK',
+                ], 200),
+        ]);
+
+        $engagementEnEchec = DonationPledge::factory()->create([
+            'status' => DonationPledgeStatus::Active,
+            'next_reminder_at' => now()->subDay(),
+        ]);
+        $dateOriginaleEnEchec = $engagementEnEchec->next_reminder_at->copy();
+
+        $engagementOk = DonationPledge::factory()->create([
+            'status' => DonationPledgeStatus::Active,
+            'next_reminder_at' => now()->subDay(),
+        ]);
+
+        $this->artisan('donations:send-campay-reminders')->assertExitCode(0);
+
+        Mail::assertSent(DonationReminder::class, fn (DonationReminder $mail) => $mail->pledge->is($engagementOk));
+        Mail::assertNotSent(DonationReminder::class, fn (DonationReminder $mail) => $mail->pledge->is($engagementEnEchec));
+
+        $this->assertTrue($engagementEnEchec->fresh()->next_reminder_at->isSameDay($dateOriginaleEnEchec));
+        $this->assertDatabaseCount('donations', 1);
+    }
 }

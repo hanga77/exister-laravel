@@ -65,4 +65,32 @@ class RecheckPendingCamPayDonationsTest extends TestCase
         $this->assertSame(DonationStatus::Pending, $don->fresh()->status);
         Http::assertNothingSent();
     }
+
+    public function test_l_echec_d_un_don_n_empeche_pas_la_reverification_des_autres(): void
+    {
+        $donEnEchec = Donation::factory()->create([
+            'provider_reference' => 'CAMPAY-BOOM',
+            'status' => DonationStatus::Pending,
+            'channel' => DonationChannel::MobileMoney,
+            'created_at' => now()->subMinutes(10),
+        ]);
+
+        $donOk = Donation::factory()->create([
+            'provider_reference' => 'CAMPAY-OK',
+            'status' => DonationStatus::Pending,
+            'channel' => DonationChannel::MobileMoney,
+            'created_at' => now()->subMinutes(10),
+        ]);
+
+        Http::fake([
+            '*/api/token/' => Http::response(['token' => 'fake-token'], 200),
+            '*/api/transaction/CAMPAY-BOOM/' => Http::response(['detail' => 'erreur serveur'], 500),
+            '*/api/transaction/CAMPAY-OK/' => Http::response(['status' => 'SUCCESSFUL'], 200),
+        ]);
+
+        $this->artisan('donations:recheck-pending-campay')->assertExitCode(0);
+
+        $this->assertSame(DonationStatus::Pending, $donEnEchec->fresh()->status);
+        $this->assertSame(DonationStatus::Successful, $donOk->fresh()->status);
+    }
 }
