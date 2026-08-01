@@ -1,0 +1,70 @@
+<?php
+
+namespace Tests\Feature\Console;
+
+use App\Enums\DonationPledgeStatus;
+use App\Mail\DonationReminder;
+use App\Models\DonationPledge;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class SendCamPayReminderEmailsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_envoie_un_rappel_pour_un_engagement_du_et_avance_la_prochaine_date(): void
+    {
+        Mail::fake();
+        Http::fake([
+            '*/api/token/' => Http::response(['token' => 'fake-token'], 200),
+            '*/api/get_payment_link/' => Http::response([
+                'link' => 'https://demo.campay.net/pay/reminder',
+                'reference' => 'CAMPAY-REMINDER-1',
+            ], 200),
+        ]);
+
+        $engagement = DonationPledge::factory()->create([
+            'status' => DonationPledgeStatus::Active,
+            'next_reminder_at' => now()->subDay(),
+        ]);
+
+        $originalNextReminderAt = $engagement->next_reminder_at->copy();
+
+        $this->artisan('donations:send-campay-reminders')->assertExitCode(0);
+
+        Mail::assertSent(DonationReminder::class, fn (DonationReminder $mail) => $mail->pledge->is($engagement));
+
+        $this->assertDatabaseCount('donations', 1);
+        $this->assertTrue($engagement->fresh()->next_reminder_at->isSameDay($originalNextReminderAt->addMonthNoOverflow()));
+    }
+
+    public function test_n_envoie_rien_pour_un_engagement_annule(): void
+    {
+        Mail::fake();
+
+        DonationPledge::factory()->create([
+            'status' => DonationPledgeStatus::Cancelled,
+            'next_reminder_at' => now()->subDay(),
+        ]);
+
+        $this->artisan('donations:send-campay-reminders')->assertExitCode(0);
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_n_envoie_rien_pour_un_engagement_pas_encore_du(): void
+    {
+        Mail::fake();
+
+        DonationPledge::factory()->create([
+            'status' => DonationPledgeStatus::Active,
+            'next_reminder_at' => now()->addWeek(),
+        ]);
+
+        $this->artisan('donations:send-campay-reminders')->assertExitCode(0);
+
+        Mail::assertNothingSent();
+    }
+}
