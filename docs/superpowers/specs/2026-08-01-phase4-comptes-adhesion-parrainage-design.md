@@ -11,6 +11,10 @@ Le site n'a aujourd'hui aucun compte public : seul le panel admin Filament exist
 
 **Hors périmètre (Phase 5)** : formulaire de candidature bénévole réel (`/devenir-benevole` reste une page d'attente), newsletter double opt-in — ni l'un ni l'autre n'a besoin de comptes publics, donc reportés à une phase plus légère et indépendante.
 
+## Charte graphique
+
+Les nouvelles pages publiques (inscription, connexion, mot de passe oublié, espace membre) suivent exactement `docs/charte-graphique.md` — bleu primaire `#4064c2`, bleu nuit `#032e42`, police Epilogue, logos existants dans `public/images/brand/` — la même charte déjà appliquée à toutes les pages publiques construites en Phases 2 et 3. Aucune nouvelle extraction de style n'est nécessaire ; les vues générées par Breeze sont restylées pour s'y conformer plutôt que de garder l'apparence par défaut de Breeze.
+
 ## Approche technique — comptes publics
 
 Le site public est en Blade + Tailwind v4 (pas de Livewire/Inertia côté public). **Laravel Breeze, stack Blade**, est utilisé pour scaffolder inscription/connexion/mot de passe oublié/vérification email : vues Blade éditables et contrôleurs standards, qu'on restyle ensuite pour coller à la charte graphique existante (#4064c2, Epilogue). On supprime ce qui ne sert pas du scaffolding par défaut (pas de Livewire/Inertia, pas de page de profil Breeze si redondante avec la page profil de l'espace membre).
