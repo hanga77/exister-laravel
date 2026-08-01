@@ -33,11 +33,18 @@
             </div>
 
             <div>
-                <span class="block text-sm font-medium text-brand-dark">Montant (XAF)</span>
-                <div class="mt-2 flex flex-wrap gap-2">
+                <span id="montant-label" class="block text-sm font-medium text-brand-dark">Montant (XAF)</span>
+                <div id="montants-mobile-money" class="mt-2 flex flex-wrap gap-2">
                     @foreach ([1000, 5000, 10000, 25000] as $suggestion)
                         <button type="button" class="montant-suggere rounded-full border border-brand-primary px-4 py-1 text-sm text-brand-primary" data-montant="{{ $suggestion }}">
                             {{ number_format($suggestion, 0, ',', ' ') }} XAF
+                        </button>
+                    @endforeach
+                </div>
+                <div id="montants-paypal" class="mt-2 hidden flex-wrap gap-2">
+                    @foreach ([10, 20, 50] as $suggestion)
+                        <button type="button" class="montant-suggere rounded-full border border-brand-primary px-4 py-1 text-sm text-brand-primary" data-montant="{{ $suggestion }}">
+                            {{ number_format($suggestion, 0, ',', ' ') }} €
                         </button>
                     @endforeach
                 </div>
@@ -89,5 +96,33 @@
                 document.getElementById('amount').value = bouton.dataset.montant;
             });
         });
+
+        var montantInput = document.getElementById('amount');
+        var montantLabel = document.getElementById('montant-label');
+        var montantsMobileMoney = document.getElementById('montants-mobile-money');
+        var montantsPaypal = document.getElementById('montants-paypal');
+
+        function ajusterMontantSelonCanal() {
+            var canalPaypal = document.querySelector('input[name="channel"]:checked').value === 'paypal';
+
+            montantsMobileMoney.classList.toggle('hidden', canalPaypal);
+            montantsMobileMoney.classList.toggle('flex', !canalPaypal);
+            montantsPaypal.classList.toggle('hidden', !canalPaypal);
+            montantsPaypal.classList.toggle('flex', canalPaypal);
+
+            if (canalPaypal) {
+                montantLabel.textContent = 'Montant (EUR)';
+                montantInput.min = '1';
+            } else {
+                montantLabel.textContent = 'Montant (XAF)';
+                montantInput.min = '500';
+            }
+        }
+
+        document.querySelectorAll('input[name="channel"]').forEach(function (radio) {
+            radio.addEventListener('change', ajusterMontantSelonCanal);
+        });
+
+        ajusterMontantSelonCanal();
     </script>
 @endsection

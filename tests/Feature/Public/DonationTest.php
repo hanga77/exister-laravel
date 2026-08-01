@@ -134,6 +134,30 @@ class DonationTest extends TestCase
         ]);
     }
 
+    public function test_un_echec_paypal_marque_le_don_echoue_sans_planter(): void
+    {
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['error' => 'invalid_client'], 401),
+        ]);
+
+        $response = $this->post('/faire-un-don', [
+            'donor_name' => 'Marie Curie',
+            'donor_email' => 'marie@example.com',
+            'donor_phone' => '+237600000000',
+            'amount' => 20,
+            'channel' => \App\Enums\DonationChannel::Paypal->value,
+            'frequency' => 'once',
+        ]);
+
+        $response->assertSessionHasErrors('amount');
+
+        $this->assertDatabaseHas('donations', [
+            'donor_name' => 'Marie Curie',
+            'currency' => 'EUR',
+            'status' => DonationStatus::Failed->value,
+        ]);
+    }
+
     public function test_un_echec_campay_marque_le_don_echoue_et_annule_l_engagement_sans_planter(): void
     {
         Http::fake([
