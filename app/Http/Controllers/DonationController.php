@@ -43,6 +43,12 @@ class DonationController extends Controller
             return back()->withErrors(['amount' => 'Le montant minimum est de 500 XAF.'])->withInput();
         }
 
+        if ($isPaypal && $data['frequency'] === 'monthly') {
+            return back()->withErrors([
+                'frequency' => 'Le don mensuel n\'est pas encore disponible via PayPal. Merci de choisir Mobile Money pour un don récurrent, ou un don ponctuel via PayPal.',
+            ])->withInput();
+        }
+
         $reference = 'EXI-'.strtoupper(Str::random(10));
 
         $pledge = null;
@@ -86,7 +92,7 @@ class DonationController extends Controller
                 $donation->update(['status' => DonationStatus::Failed]);
 
                 return back()->withInput()->withErrors([
-                    'amount' => "Le service de paiement PayPal est momentanément indisponible. Merci de réessayer dans quelques instants.",
+                    'amount' => 'Le service de paiement PayPal est momentanément indisponible. Merci de réessayer dans quelques instants.',
                 ]);
             }
 
@@ -116,7 +122,7 @@ class DonationController extends Controller
             $pledge?->update(['status' => DonationPledgeStatus::Cancelled]);
 
             return back()->withInput()->withErrors([
-                'amount' => "Le service de paiement CamPay est momentanément indisponible. Merci de réessayer dans quelques instants.",
+                'amount' => 'Le service de paiement CamPay est momentanément indisponible. Merci de réessayer dans quelques instants.',
             ]);
         }
 

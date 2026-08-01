@@ -63,4 +63,34 @@ class PayPalWebhookTest extends TestCase
 
         $this->assertSame(DonationStatus::Pending, $don->fresh()->status);
     }
+
+    public function test_une_livraison_dupliquee_du_webhook_ne_retente_pas_la_capture(): void
+    {
+        $don = Donation::factory()->create([
+            'provider_reference' => 'ORDER-DEJA-CAPTUREE',
+            'status' => DonationStatus::Successful,
+            'paid_at' => now()->subHour(),
+            'channel' => DonationChannel::Paypal,
+        ]);
+
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['access_token' => 'fake-token'], 200),
+            '*/v1/notifications/verify-webhook-signature' => Http::response(['verification_status' => 'SUCCESS'], 200),
+            '*/v2/checkout/orders/*/capture' => Http::response(['message' => 'ORDER_ALREADY_CAPTURED'], 422),
+        ]);
+
+        $this->postJson(
+            '/webhooks/paypal',
+            ['event_type' => 'CHECKOUT.ORDER.APPROVED', 'resource' => ['id' => 'ORDER-DEJA-CAPTUREE']],
+            [
+                'paypal-auth-algo' => 'SHA256withRSA',
+                'paypal-cert-url' => 'https://api.paypal.com/cert',
+                'paypal-transmission-id' => 'abc',
+                'paypal-transmission-sig' => 'sig',
+                'paypal-transmission-time' => '2026-08-03T00:00:00Z',
+            ]
+        )->assertOk();
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/capture'));
+    }
 }

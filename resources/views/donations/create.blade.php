@@ -59,11 +59,15 @@
                         <input type="radio" name="frequency" value="once" checked>
                         Ponctuel
                     </label>
-                    <label class="flex items-center gap-2">
+                    <label id="frequence-mensuelle" class="flex items-center gap-2">
                         <input type="radio" name="frequency" value="monthly">
                         Tous les mois
                     </label>
                 </div>
+                <p id="mensuel-indisponible-paypal" class="mt-1 hidden text-sm text-gray-500">
+                    Le don mensuel n'est pas encore disponible via PayPal — choisissez Mobile Money pour un don récurrent.
+                </p>
+                @error('frequency') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
             <div>
@@ -101,6 +105,9 @@
         var montantLabel = document.getElementById('montant-label');
         var montantsMobileMoney = document.getElementById('montants-mobile-money');
         var montantsPaypal = document.getElementById('montants-paypal');
+        var frequenceMensuelleRadio = document.querySelector('input[name="frequency"][value="monthly"]');
+        var frequenceUneFoisRadio = document.querySelector('input[name="frequency"][value="once"]');
+        var mensuelIndisponiblePaypal = document.getElementById('mensuel-indisponible-paypal');
 
         function ajusterMontantSelonCanal() {
             var canalPaypal = document.querySelector('input[name="channel"]:checked').value === 'paypal';
@@ -116,6 +123,15 @@
             } else {
                 montantLabel.textContent = 'Montant (XAF)';
                 montantInput.min = '500';
+            }
+
+            // Le don mensuel n'est pas encore pris en charge par PayPal dans cette phase
+            // (voir la contrainte technique actée dans la spec) : on désactive l'option
+            // plutôt que d'accepter silencieusement une intention qui ne sera pas honorée.
+            frequenceMensuelleRadio.disabled = canalPaypal;
+            mensuelIndisponiblePaypal.classList.toggle('hidden', !canalPaypal);
+            if (canalPaypal && frequenceMensuelleRadio.checked) {
+                frequenceUneFoisRadio.checked = true;
             }
         }
 

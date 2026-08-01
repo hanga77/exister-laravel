@@ -3,6 +3,7 @@
 namespace Tests\Feature\Public;
 
 use App\Enums\DonationChannel;
+use App\Enums\DonationPledgeStatus;
 use App\Enums\DonationStatus;
 use App\Models\Donation;
 use App\Models\DonationPledge;
@@ -119,7 +120,7 @@ class DonationTest extends TestCase
             'donor_email' => 'marie@example.com',
             'donor_phone' => '+237600000000',
             'amount' => 20,
-            'channel' => \App\Enums\DonationChannel::Paypal->value,
+            'channel' => DonationChannel::Paypal->value,
             'frequency' => 'once',
         ]);
 
@@ -129,9 +130,25 @@ class DonationTest extends TestCase
             'donor_name' => 'Marie Curie',
             'amount' => '20.00',
             'currency' => 'EUR',
-            'channel' => \App\Enums\DonationChannel::Paypal->value,
+            'channel' => DonationChannel::Paypal->value,
             'provider_reference' => 'ORDER-XYZ',
         ]);
+    }
+
+    public function test_paypal_mensuel_est_refuse_sans_creer_aucun_don(): void
+    {
+        $response = $this->post('/faire-un-don', [
+            'donor_name' => 'Marie Curie',
+            'donor_email' => 'marie@example.com',
+            'donor_phone' => '+237600000000',
+            'amount' => 20,
+            'channel' => DonationChannel::Paypal->value,
+            'frequency' => 'monthly',
+        ]);
+
+        $response->assertSessionHasErrors('frequency');
+        $this->assertDatabaseCount('donations', 0);
+        $this->assertDatabaseCount('donation_pledges', 0);
     }
 
     public function test_un_echec_paypal_marque_le_don_echoue_sans_planter(): void
@@ -145,7 +162,7 @@ class DonationTest extends TestCase
             'donor_email' => 'marie@example.com',
             'donor_phone' => '+237600000000',
             'amount' => 20,
-            'channel' => \App\Enums\DonationChannel::Paypal->value,
+            'channel' => DonationChannel::Paypal->value,
             'frequency' => 'once',
         ]);
 
@@ -181,7 +198,7 @@ class DonationTest extends TestCase
         ]);
 
         $this->assertDatabaseHas('donation_pledges', [
-            'status' => \App\Enums\DonationPledgeStatus::Cancelled->value,
+            'status' => DonationPledgeStatus::Cancelled->value,
         ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Webhooks;
 
 use App\Actions\ConfirmDonation;
+use App\Enums\DonationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Donation;
 use App\Services\Payments\PayPalGateway;
@@ -31,6 +32,13 @@ class PayPalWebhookController extends Controller
 
         if (! $donation) {
             return response()->json(['message' => 'unknown reference'], 404);
+        }
+
+        // PayPal livre les webhooks au moins une fois : si ce don est déjà confirmé,
+        // on ne retente pas la capture (déjà effectuée, PayPal renverrait une erreur
+        // ORDER_ALREADY_CAPTURED) — on court-circuite avant tout appel mutant.
+        if ($donation->status === DonationStatus::Successful) {
+            return response()->json(['message' => 'already confirmed']);
         }
 
         $status = $paypal->captureOrder($orderId);
