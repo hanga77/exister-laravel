@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DonationChannel;
 use App\Enums\MembershipStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ class Membership extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'channel' => DonationChannel::class,
             'status' => MembershipStatus::class,
             'started_at' => 'date',
             'expires_at' => 'date',

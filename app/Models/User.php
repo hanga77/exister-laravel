@@ -57,6 +57,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(User::class, 'referred_by');
     }
 
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    public function referralCredits(): HasMany
+    {
+        return $this->hasMany(ReferralCredit::class, 'referrer_id');
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return in_array($this->role, [UserRole::Admin, UserRole::Editor], true);
