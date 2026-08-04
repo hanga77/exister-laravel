@@ -31,5 +31,11 @@ Route::post('/faire-un-don', [DonationController::class, 'store'])->name('donate
 Route::get('/dons/retour', [DonationController::class, 'returned'])->name('donate.return');
 Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('volunteer');
 
+Route::get('/mon-compte', function () {
+    return view('member.dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
 Route::post('/webhooks/campay', CamPayWebhookController::class);
 Route::post('/webhooks/paypal', PayPalWebhookController::class);
+
+require __DIR__.'/auth.php';
