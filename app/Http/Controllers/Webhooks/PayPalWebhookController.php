@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Webhooks;
 
-use App\Actions\ConfirmDonation;
+use App\Actions\ConfirmPayment;
 use App\Enums\DonationStatus;
+use App\Enums\MembershipStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Donation;
+use App\Models\Membership;
 use App\Services\Payments\PayPalGateway;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PayPalWebhookController extends Controller
 {
-    public function __invoke(Request $request, PayPalGateway $paypal, ConfirmDonation $confirmDonation): JsonResponse
+    public function __invoke(Request $request, PayPalGateway $paypal, ConfirmPayment $confirmPayment): JsonResponse
     {
         $headers = [
             'paypal-auth-algo' => $request->header('paypal-auth-algo', ''),
@@ -28,23 +30,28 @@ class PayPalWebhookController extends Controller
 
         $orderId = (string) $request->input('resource.id');
 
-        $donation = Donation::where('provider_reference', $orderId)->first();
+        $payment = Donation::where('provider_reference', $orderId)->first()
+            ?? Membership::where('provider_reference', $orderId)->first();
 
-        if (! $donation) {
+        if (! $payment) {
             return response()->json(['message' => 'unknown reference'], 404);
         }
 
-        // PayPal livre les webhooks au moins une fois : si ce don est déjà confirmé,
+        // PayPal livre les webhooks au moins une fois : si ce paiement est déjà confirmé,
         // on ne retente pas la capture (déjà effectuée, PayPal renverrait une erreur
         // ORDER_ALREADY_CAPTURED) — on court-circuite avant tout appel mutant.
-        if ($donation->status === DonationStatus::Successful) {
+        $alreadyConfirmed = $payment instanceof Donation
+            ? $payment->status === DonationStatus::Successful
+            : $payment->status === MembershipStatus::Active;
+
+        if ($alreadyConfirmed) {
             return response()->json(['message' => 'already confirmed']);
         }
 
         $status = $paypal->captureOrder($orderId);
         $realStatus = $status === 'COMPLETED' ? 'SUCCESSFUL' : 'FAILED';
 
-        $confirmDonation->handle($donation, $realStatus);
+        $confirmPayment->handle($payment, $realStatus);
 
         return response()->json(['message' => 'received']);
     }

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Actions\ConfirmDonation;
+use App\Actions\ConfirmPayment;
 use App\Enums\DonationChannel;
 use App\Enums\DonationStatus;
 use App\Mail\DonationReceived;
@@ -25,7 +25,7 @@ class DonationReceiptTest extends TestCase
             'donor_email' => 'marie@example.com',
         ]);
 
-        app(ConfirmDonation::class)->handle($don, 'SUCCESSFUL');
+        app(ConfirmPayment::class)->handle($don, 'SUCCESSFUL');
 
         Mail::assertSent(DonationReceived::class, function (DonationReceived $mail) use ($don) {
             return $mail->hasTo('marie@example.com')
@@ -45,7 +45,7 @@ class DonationReceiptTest extends TestCase
             'donor_email' => 'marie@example.com',
         ]);
 
-        app(ConfirmDonation::class)->handle($don, 'SUCCESSFUL');
+        app(ConfirmPayment::class)->handle($don, 'SUCCESSFUL');
 
         Mail::assertNothingSent();
     }
@@ -59,7 +59,7 @@ class DonationReceiptTest extends TestCase
             'channel' => DonationChannel::MobileMoney,
         ]);
 
-        app(ConfirmDonation::class)->handle($don, 'FAILED');
+        app(ConfirmPayment::class)->handle($don, 'FAILED');
 
         Mail::assertNothingSent();
     }

@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Actions;
+
+use App\Enums\DonationStatus;
+use App\Enums\MembershipStatus;
+use App\Enums\ReferralCreditStatus;
+use App\Mail\DonationReceived;
+use App\Models\Donation;
+use App\Models\Membership;
+use App\Models\ReferralCredit;
+use Illuminate\Support\Facades\Mail;
+
+class ConfirmPayment
+{
+    public function handle(Donation|Membership $payment, string $providerStatus): void
+    {
+        if ($payment instanceof Donation) {
+            $this->confirmDonation($payment, $providerStatus);
+
+            return;
+        }
+
+        $this->confirmMembership($payment, $providerStatus);
+    }
+
+    private function confirmDonation(Donation $donation, string $providerStatus): void
+    {
+        if ($donation->status === DonationStatus::Successful) {
+            // Déjà confirmé : ne rien refaire (idempotence webhook/filet de sécurité).
+            return;
+        }
+
+        $newStatus = match ($providerStatus) {
+            'SUCCESSFUL' => DonationStatus::Successful,
+            'FAILED' => DonationStatus::Failed,
+            default => DonationStatus::Pending,
+        };
+
+        $donation->status = $newStatus;
+
+        if ($newStatus === DonationStatus::Successful) {
+            $donation->paid_at = now();
+        }
+
+        $donation->save();
+
+        if ($newStatus === DonationStatus::Successful && $donation->donor_email) {
+            Mail::to($donation->donor_email)->send(new DonationReceived($donation));
+        }
+    }
+
+    private function confirmMembership(Membership $membership, string $providerStatus): void
+    {
+        if ($membership->status === MembershipStatus::Active) {
+            // Déjà confirmée : ne rien refaire (idempotence webhook/filet de sécurité).
+            return;
+        }
+
+        if ($providerStatus !== 'SUCCESSFUL') {
+            // Un échec d'adhésion ne fait rien avancer ; la ligne reste pending
+            // et le membre peut retenter le paiement.
+            return;
+        }
+
+        $isFirstActiveMembership = ! Membership::where('user_id', $membership->user_id)
+            ->whereIn('status', [MembershipStatus::Active, MembershipStatus::Expired])
+            ->where('id', '!=', $membership->id)
+            ->exists();
+
+        $membership->status = MembershipStatus::Active;
+        $membership->save();
+
+        if ($isFirstActiveMembership && $membership->user?->referred_by) {
+            ReferralCredit::create([
+                'referrer_id' => $membership->user->referred_by,
+                'referred_user_id' => $membership->user_id,
+                'amount' => 1000,
+                'status' => ReferralCreditStatus::Available,
+            ]);
+        }
+
+        // L'email de confirmation d'adhésion est ajouté à la Task 5.
+    }
+}

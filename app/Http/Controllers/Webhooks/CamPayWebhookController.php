@@ -2,22 +2,24 @@
 
 namespace App\Http\Controllers\Webhooks;
 
-use App\Actions\ConfirmDonation;
+use App\Actions\ConfirmPayment;
 use App\Http\Controllers\Controller;
 use App\Models\Donation;
+use App\Models\Membership;
 use App\Services\Payments\CamPayGateway;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CamPayWebhookController extends Controller
 {
-    public function __invoke(Request $request, CamPayGateway $campay, ConfirmDonation $confirmDonation): JsonResponse
+    public function __invoke(Request $request, CamPayGateway $campay, ConfirmPayment $confirmPayment): JsonResponse
     {
         $reference = (string) $request->input('reference');
 
-        $donation = Donation::where('provider_reference', $reference)->first();
+        $payment = Donation::where('provider_reference', $reference)->first()
+            ?? Membership::where('provider_reference', $reference)->first();
 
-        if (! $donation) {
+        if (! $payment) {
             return response()->json(['message' => 'unknown reference'], 404);
         }
 
@@ -25,7 +27,7 @@ class CamPayWebhookController extends Controller
         // on relit toujours le statut réel directement auprès de CamPay.
         $realStatus = $campay->getTransactionStatus($reference);
 
-        $confirmDonation->handle($donation, $realStatus);
+        $confirmPayment->handle($payment, $realStatus);
 
         return response()->json(['message' => 'received']);
     }
