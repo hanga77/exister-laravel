@@ -4,9 +4,12 @@ namespace Tests\Feature\Webhooks;
 
 use App\Enums\DonationChannel;
 use App\Enums\DonationStatus;
+use App\Enums\MembershipStatus;
 use App\Models\Donation;
+use App\Models\Membership;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class CamPayWebhookTest extends TestCase
@@ -80,5 +83,24 @@ class CamPayWebhookTest extends TestCase
 
         $this->postJson('/webhooks/campay', ['reference' => 'INEXISTANTE', 'status' => 'SUCCESSFUL'])
             ->assertNotFound();
+    }
+
+    public function test_le_webhook_confirme_aussi_une_adhesion_apres_relecture_serveur(): void
+    {
+        Mail::fake();
+        $adhesion = Membership::factory()->create([
+            'provider_reference' => 'CAMPAY-MEMBERSHIP-REF-1',
+            'status' => MembershipStatus::Pending,
+        ]);
+
+        Http::fake([
+            '*/api/token/' => Http::response(['token' => 'fake-token'], 200),
+            '*/api/transaction/*' => Http::response(['status' => 'SUCCESSFUL'], 200),
+        ]);
+
+        $this->postJson('/webhooks/campay', ['reference' => 'CAMPAY-MEMBERSHIP-REF-1', 'status' => 'SUCCESSFUL'])
+            ->assertOk();
+
+        $this->assertSame(MembershipStatus::Active, $adhesion->fresh()->status);
     }
 }
