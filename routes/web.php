@@ -5,6 +5,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
@@ -34,6 +35,13 @@ Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('vol
 Route::get('/mon-compte', function () {
     return view('member.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/mon-compte/adhesion/payer', [MembershipController::class, 'show'])
+    ->middleware(['auth', 'verified'])
+    ->name('membership.pay.show');
+Route::post('/mon-compte/adhesion/payer', [MembershipController::class, 'store'])
+    ->middleware(['auth', 'verified'])
+    ->name('membership.pay.store');
 
 Route::post('/webhooks/campay', CamPayWebhookController::class);
 Route::post('/webhooks/paypal', PayPalWebhookController::class);
