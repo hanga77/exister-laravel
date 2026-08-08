@@ -77,4 +77,27 @@ class MembershipPaymentConfirmationTest extends TestCase
 
         $this->assertDatabaseCount('referral_credits', 0);
     }
+
+    public function test_une_adhesion_confirmee_envoie_un_email_de_confirmation(): void
+    {
+        Mail::fake();
+        $membre = User::factory()->create();
+        $adhesion = Membership::factory()->for($membre)->create(['status' => MembershipStatus::Pending]);
+
+        app(ConfirmPayment::class)->handle($adhesion, 'SUCCESSFUL');
+
+        Mail::assertSent(\App\Mail\MembershipConfirmed::class, function (\App\Mail\MembershipConfirmed $mail) use ($adhesion, $membre) {
+            return $mail->hasTo($membre->email) && $mail->membership->is($adhesion);
+        });
+    }
+
+    public function test_une_adhesion_deja_active_n_envoie_pas_un_second_email(): void
+    {
+        Mail::fake();
+        $adhesion = Membership::factory()->create(['status' => MembershipStatus::Active]);
+
+        app(ConfirmPayment::class)->handle($adhesion, 'SUCCESSFUL');
+
+        Mail::assertNothingSent();
+    }
 }

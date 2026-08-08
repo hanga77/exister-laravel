@@ -6,6 +6,7 @@ use App\Enums\DonationStatus;
 use App\Enums\MembershipStatus;
 use App\Enums\ReferralCreditStatus;
 use App\Mail\DonationReceived;
+use App\Mail\MembershipConfirmed;
 use App\Models\Donation;
 use App\Models\Membership;
 use App\Models\ReferralCredit;
@@ -80,6 +81,8 @@ class ConfirmPayment
             ]);
         }
 
-        // L'email de confirmation d'adhésion est ajouté à la Task 5.
+        if ($membership->user?->email) {
+            Mail::to($membership->user->email)->send(new MembershipConfirmed($membership));
+        }
     }
 }
