@@ -12,6 +12,7 @@ use App\Services\Payments\CamPayGateway;
 use App\Services\Payments\PayPalGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -38,30 +39,39 @@ class MembershipController extends Controller
 
         $user = $request->user();
 
-        $creditsConsumed = [];
-        $remainderDue = (string) $data['amount'];
+        // Lecture des crédits disponibles + création de l'adhésion + marquage des crédits
+        // consommés dans UNE SEULE transaction verrouillée (lockForUpdate) : deux soumissions
+        // concurrentes du même formulaire (double clic, requête rejouée) ne peuvent pas lire
+        // et « dépenser » les mêmes crédits deux fois — la seconde transaction attend que la
+        // première commite, puis ne voit plus que des crédits déjà consumed.
+        [$membership, $creditsConsumed, $remainderDue] = DB::transaction(function () use ($user, $data, $isPaypal, $currency) {
+            $creditsConsumed = [];
+            $remainderDue = (string) $data['amount'];
 
-        if (! $isPaypal) {
-            [$creditsConsumed, $remainderDue] = $this->applyAvailableCredits($user->id, (string) $data['amount']);
-        }
+            if (! $isPaypal) {
+                [$creditsConsumed, $remainderDue] = $this->applyAvailableCredits($user->id, (string) $data['amount']);
+            }
 
-        $dates = $this->computeMembershipDates($user->id);
+            $dates = $this->computeMembershipDates($user->id);
 
-        $membership = Membership::create([
-            'user_id' => $user->id,
-            'amount' => $data['amount'],
-            'currency' => $currency,
-            'channel' => $isPaypal ? DonationChannel::Paypal : DonationChannel::MobileMoney,
-            'status' => MembershipStatus::Pending,
-            'started_at' => $dates['started_at'],
-            'expires_at' => $dates['expires_at'],
-        ]);
+            $membership = Membership::create([
+                'user_id' => $user->id,
+                'amount' => $data['amount'],
+                'currency' => $currency,
+                'channel' => $isPaypal ? DonationChannel::Paypal : DonationChannel::MobileMoney,
+                'status' => MembershipStatus::Pending,
+                'started_at' => $dates['started_at'],
+                'expires_at' => $dates['expires_at'],
+            ]);
 
-        if (bccomp($remainderDue, '0', 2) <= 0) {
             foreach ($creditsConsumed as $credit) {
                 $credit->update(['status' => ReferralCreditStatus::Consumed, 'membership_id' => $membership->id]);
             }
 
+            return [$membership, $creditsConsumed, $remainderDue];
+        });
+
+        if (bccomp($remainderDue, '0', 2) <= 0) {
             // Le paiement est entièrement couvert par le crédit : aucun appel prestataire,
             // mais on passe quand même par ConfirmPayment pour que l'email de confirmation et
             // l'éventuelle création d'un crédit pour le PROPRE parrain de ce membre (si cette
@@ -84,6 +94,7 @@ class MembershipController extends Controller
                     'cancel_url' => route('dashboard'),
                 ]);
             } catch (\RuntimeException) {
+                $this->revertConsumedCredits($creditsConsumed);
                 $membership->delete();
 
                 return back()->withInput()->withErrors([
@@ -113,6 +124,7 @@ class MembershipController extends Controller
                 'payment_options' => 'MOMO,OM',
             ]);
         } catch (\RuntimeException) {
+            $this->revertConsumedCredits($creditsConsumed);
             $membership->delete();
 
             return back()->withInput()->withErrors([
@@ -120,13 +132,19 @@ class MembershipController extends Controller
             ]);
         }
 
-        foreach ($creditsConsumed as $credit) {
-            $credit->update(['status' => ReferralCreditStatus::Consumed, 'membership_id' => $membership->id]);
-        }
-
         $membership->update(['provider_reference' => $result['reference']]);
 
         return redirect()->away($result['link']);
+    }
+
+    /**
+     * @param  array<int, ReferralCredit>  $creditsConsumed
+     */
+    private function revertConsumedCredits(array $creditsConsumed): void
+    {
+        foreach ($creditsConsumed as $credit) {
+            $credit->update(['status' => ReferralCreditStatus::Available, 'membership_id' => null]);
+        }
     }
 
     /**
@@ -137,6 +155,7 @@ class MembershipController extends Controller
         $availableCredits = ReferralCredit::where('referrer_id', $userId)
             ->where('status', ReferralCreditStatus::Available)
             ->orderBy('created_at')
+            ->lockForUpdate()
             ->get();
 
         $totalConsumed = '0.00';

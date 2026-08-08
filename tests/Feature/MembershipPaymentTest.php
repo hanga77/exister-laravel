@@ -208,4 +208,27 @@ class MembershipPaymentTest extends TestCase
         $this->assertTrue($nouvelleAdhesion->started_at->equalTo($expirationActuelle));
         $this->assertTrue($nouvelleAdhesion->expires_at->equalTo($expirationActuelle->copy()->addYear()));
     }
+
+    public function test_un_echec_campay_apres_consommation_partielle_du_credit_le_restaure_disponible(): void
+    {
+        Http::fake([
+            '*/api/token/' => Http::response(['detail' => 'invalid credentials'], 401),
+        ]);
+
+        $membre = User::factory()->create(['phone' => '+237600000000']);
+        $credit = ReferralCredit::factory()->create([
+            'referrer_id' => $membre->id,
+            'amount' => 1000,
+            'status' => ReferralCreditStatus::Available,
+        ]);
+
+        $this->actingAs($membre)->post('/mon-compte/adhesion/payer', [
+            'amount' => 3000,
+            'channel' => 'mobile_money',
+        ]);
+
+        $this->assertSame(ReferralCreditStatus::Available, $credit->fresh()->status);
+        $this->assertNull($credit->fresh()->membership_id);
+        $this->assertDatabaseCount('memberships', 0);
+    }
 }
