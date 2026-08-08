@@ -8,6 +8,7 @@ use App\Models\Donation;
 use App\Models\Membership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class MemberDashboardController extends Controller
@@ -50,15 +51,42 @@ class MemberDashboardController extends Controller
             'password' => ['nullable', 'confirmed', 'min:8'],
         ]);
 
+        $emailChanged = $data['email'] !== $user->email;
+        $passwordChanged = ! empty($data['password']);
+
+        // Changer l'email ou le mot de passe est sensible (prise de contrôle de compte en cas
+        // de session compromise) : on exige le mot de passe actuel avant d'appliquer l'un ou
+        // l'autre, même si le reste du profil (nom, téléphone) ne le demande pas.
+        if ($emailChanged || $passwordChanged) {
+            if (! Hash::check((string) $request->input('current_password'), $user->password)) {
+                return back()->withInput()->withErrors([
+                    'current_password' => 'Le mot de passe actuel est incorrect. Il est requis pour modifier votre email ou votre mot de passe.',
+                ]);
+            }
+        }
+
         $user->name = $data['name'];
         $user->email = $data['email'];
         $user->phone = $data['phone'] ?? null;
 
-        if (! empty($data['password'])) {
+        if ($emailChanged) {
+            // Une nouvelle adresse email n'est jamais vérifiée par héritage de l'ancienne :
+            // sans ça, un membre pourrait saisir l'email de quelqu'un d'autre et le compte
+            // resterait marqué "vérifié" sur une adresse qu'il ne contrôle pas.
+            $user->email_verified_at = null;
+        }
+
+        if ($passwordChanged) {
             $user->password = bcrypt($data['password']);
         }
 
         $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+
+            return redirect()->route('verification.notice')->with('status', 'Profil mis à jour. Merci de vérifier votre nouvelle adresse email.');
+        }
 
         return redirect()->route('dashboard')->with('status', 'Profil mis à jour.');
     }

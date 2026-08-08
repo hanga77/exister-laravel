@@ -90,6 +90,13 @@
                         <input type="password" name="password_confirmation" class="mt-1 w-full rounded-lg border-gray-300">
                     </div>
 
+                    <div>
+                        <label class="block text-sm font-medium text-brand-dark">Mot de passe actuel</label>
+                        <input type="password" name="current_password" class="mt-1 w-full rounded-lg border-gray-300">
+                        <p class="mt-1 text-sm text-gray-500">Requis uniquement si vous changez votre email ou votre mot de passe.</p>
+                        @error('current_password') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+
                     <button type="submit" class="rounded-full bg-brand-primary px-6 py-3 font-semibold text-white hover:bg-brand-dark">
                         Enregistrer
                     </button>

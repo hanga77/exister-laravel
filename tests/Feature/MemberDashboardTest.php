@@ -104,4 +104,69 @@ class MemberDashboardTest extends TestCase
         $this->assertSame('Nouveau Nom', $membre->fresh()->name);
         $this->assertSame('+237611111111', $membre->fresh()->phone);
     }
+
+    public function test_changer_le_mot_de_passe_sans_le_mot_de_passe_actuel_est_refuse(): void
+    {
+        $membre = User::factory()->create(['password' => bcrypt('ancien-mot-de-passe')]);
+
+        $response = $this->actingAs($membre)->patch('/mon-compte/profil', [
+            'name' => $membre->name,
+            'email' => $membre->email,
+            'password' => 'nouveau-mot-de-passe',
+            'password_confirmation' => 'nouveau-mot-de-passe',
+        ]);
+
+        $response->assertSessionHasErrors('current_password');
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('ancien-mot-de-passe', $membre->fresh()->password));
+    }
+
+    public function test_changer_le_mot_de_passe_avec_le_bon_mot_de_passe_actuel_fonctionne(): void
+    {
+        $membre = User::factory()->create(['password' => bcrypt('ancien-mot-de-passe')]);
+
+        $this->actingAs($membre)->patch('/mon-compte/profil', [
+            'name' => $membre->name,
+            'email' => $membre->email,
+            'password' => 'nouveau-mot-de-passe',
+            'password_confirmation' => 'nouveau-mot-de-passe',
+            'current_password' => 'ancien-mot-de-passe',
+        ]);
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('nouveau-mot-de-passe', $membre->fresh()->password));
+    }
+
+    public function test_changer_l_email_sans_le_mot_de_passe_actuel_est_refuse(): void
+    {
+        $membre = User::factory()->create(['email' => 'ancien@example.com', 'password' => bcrypt('secret')]);
+
+        $response = $this->actingAs($membre)->patch('/mon-compte/profil', [
+            'name' => $membre->name,
+            'email' => 'nouveau@example.com',
+        ]);
+
+        $response->assertSessionHasErrors('current_password');
+        $this->assertSame('ancien@example.com', $membre->fresh()->email);
+    }
+
+    public function test_changer_l_email_reinitialise_la_verification_et_renvoie_le_lien(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+
+        $membre = User::factory()->create([
+            'email' => 'ancien@example.com',
+            'email_verified_at' => now(),
+            'password' => bcrypt('secret'),
+        ]);
+
+        $response = $this->actingAs($membre)->patch('/mon-compte/profil', [
+            'name' => $membre->name,
+            'email' => 'nouveau@example.com',
+            'current_password' => 'secret',
+        ]);
+
+        $response->assertRedirect(route('verification.notice'));
+        $this->assertSame('nouveau@example.com', $membre->fresh()->email);
+        $this->assertNull($membre->fresh()->email_verified_at);
+        \Illuminate\Support\Facades\Notification::assertSentTo($membre->fresh(), \Illuminate\Auth\Notifications\VerifyEmail::class);
+    }
 }
