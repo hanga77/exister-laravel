@@ -42,6 +42,7 @@ class AdminResourcesTest extends TestCase
             ['/admin/donations'],
             ['/admin/donation-pledges'],
             ['/admin/memberships'],
+            ['/admin/referral-credits'],
             ['/admin/volunteers'],
             ['/admin/newsletter-subscribers'],
             ['/admin/contact-messages'],
