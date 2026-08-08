@@ -5,6 +5,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
@@ -32,9 +33,12 @@ Route::post('/faire-un-don', [DonationController::class, 'store'])->name('donate
 Route::get('/dons/retour', [DonationController::class, 'returned'])->name('donate.return');
 Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('volunteer');
 
-Route::get('/mon-compte', function () {
-    return view('member.dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/mon-compte', [MemberDashboardController::class, 'show'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+Route::patch('/mon-compte/profil', [MemberDashboardController::class, 'updateProfile'])
+    ->middleware(['auth', 'verified'])
+    ->name('member.profile.update');
 
 Route::get('/mon-compte/adhesion/payer', [MembershipController::class, 'show'])
     ->middleware(['auth', 'verified'])
