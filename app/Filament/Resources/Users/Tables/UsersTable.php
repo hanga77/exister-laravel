@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Enums\MembershipStatus;
 use App\Enums\UserRole;
+use App\Models\Membership;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -27,6 +29,18 @@ class UsersTable
                     ->badge(),
                 TextColumn::make('referral_code')
                     ->label('Code parrainage'),
+                TextColumn::make('membership_status')
+                    ->label('Adhésion')
+                    ->state(function ($record) {
+                        $membership = Membership::where('user_id', $record->id)
+                            ->where('status', MembershipStatus::Active)
+                            ->orderByDesc('expires_at')
+                            ->first();
+
+                        return $membership ? $membership->status->label() : 'Aucune';
+                    })
+                    ->badge()
+                    ->color(fn (string $state) => $state === 'Aucune' ? 'gray' : 'success'),
                 TextColumn::make('created_at')
                     ->label('Créé le')
                     ->dateTime('d/m/Y H:i')
