@@ -59,8 +59,14 @@ class ConfirmPayment
         }
 
         if ($providerStatus !== 'SUCCESSFUL') {
-            // Un échec d'adhésion ne fait rien avancer ; la ligne reste pending
-            // et le membre peut retenter le paiement.
+            // Un échec d'adhésion ne fait rien avancer sur la Membership elle-même (la ligne
+            // reste pending, le membre peut retenter le paiement) — mais tout crédit de
+            // parrainage consommé pour ce paiement raté doit être restauré disponible, sinon
+            // il serait perdu définitivement (aucune resource admin ne permet de le réactiver).
+            ReferralCredit::where('membership_id', $membership->id)
+                ->where('status', ReferralCreditStatus::Consumed)
+                ->update(['status' => ReferralCreditStatus::Available, 'membership_id' => null]);
+
             return;
         }
 

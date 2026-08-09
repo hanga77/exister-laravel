@@ -100,4 +100,21 @@ class MembershipPaymentConfirmationTest extends TestCase
 
         Mail::assertNothingSent();
     }
+
+    public function test_un_paiement_d_adhesion_echoue_restaure_le_credit_de_parrainage_consomme(): void
+    {
+        Mail::fake();
+        $adhesion = Membership::factory()->create(['status' => MembershipStatus::Pending]);
+        $credit = ReferralCredit::factory()->create([
+            'status' => ReferralCreditStatus::Consumed,
+            'membership_id' => $adhesion->id,
+        ]);
+
+        app(ConfirmPayment::class)->handle($adhesion, 'FAILED');
+
+        $credit->refresh();
+        $this->assertSame(ReferralCreditStatus::Available, $credit->status);
+        $this->assertNull($credit->membership_id);
+        $this->assertSame(MembershipStatus::Pending, $adhesion->fresh()->status);
+    }
 }
