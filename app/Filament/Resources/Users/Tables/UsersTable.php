@@ -37,10 +37,23 @@ class UsersTable
                             ->orderByDesc('expires_at')
                             ->first();
 
-                        return $membership ? $membership->status->label() : 'Aucune';
+                        if (! $membership) {
+                            return 'Aucune';
+                        }
+
+                        // Aucune tâche planifiée ne fait passer le statut à Expired
+                        // automatiquement (voir resources/views/member/dashboard.blade.php,
+                        // qui applique la même logique) : on compare toujours expires_at à
+                        // aujourd'hui plutôt que de faire confiance au seul statut stocké.
+                        return $membership->expires_at->greaterThanOrEqualTo(today())
+                            ? $membership->status->label()
+                            : MembershipStatus::Expired->label();
                     })
                     ->badge()
-                    ->color(fn (string $state) => $state === 'Aucune' ? 'gray' : 'success'),
+                    ->color(fn (string $state) => match ($state) {
+                        'Aucune', 'Expirée' => 'gray',
+                        default => 'success',
+                    }),
                 TextColumn::make('created_at')
                     ->label('Créé le')
                     ->dateTime('d/m/Y H:i')

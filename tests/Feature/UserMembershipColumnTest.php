@@ -38,4 +38,17 @@ class UserMembershipColumnTest extends TestCase
             ->assertSee('Jean Dupont')
             ->assertSee('Aucune');
     }
+
+    public function test_la_liste_des_utilisateurs_affiche_expiree_pour_une_adhesion_active_mais_perimee(): void
+    {
+        $membre = User::factory()->create(['name' => 'Paul Biya Junior']);
+        Membership::factory()->for($membre)->create([
+            'status' => MembershipStatus::Active,
+            'expires_at' => now()->subMonth(),
+        ]);
+
+        Livewire::test(ListUsers::class)
+            ->assertSee('Paul Biya Junior')
+            ->assertSee('Expirée');
+    }
 }
