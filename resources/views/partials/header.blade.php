@@ -17,6 +17,12 @@
             <a href="{{ route('gallery.index') }}" class="hover:text-brand-primary">Galerie</a>
             <a href="{{ route('about') }}" class="hover:text-brand-primary">À propos</a>
             <a href="{{ route('contact.show') }}" class="hover:text-brand-primary">Contact</a>
+            @auth
+                <a href="{{ route('dashboard') }}" class="hover:text-brand-primary">Mon compte</a>
+            @else
+                <a href="{{ route('login') }}" class="hover:text-brand-primary">Connexion</a>
+                <a href="{{ route('register') }}" class="hover:text-brand-primary">{{ "S'inscrire" }}</a>
+            @endauth
         </nav>
         <a
             href="{{ route('donate.show') }}"

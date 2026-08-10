@@ -3,6 +3,7 @@
 namespace Tests\Feature\Public;
 
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -37,5 +38,24 @@ class LayoutTest extends TestCase
         $this->get('/')
             ->assertSee('contact@exister-test.org')
             ->assertSee('+237 600 000 000');
+    }
+
+    public function test_un_visiteur_voit_les_liens_de_connexion_et_d_inscription(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Connexion')
+            ->assertSee("S'inscrire")
+            ->assertDontSee('Mon compte');
+    }
+
+    public function test_un_membre_connecte_voit_le_lien_mon_compte(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/')
+            ->assertOk()
+            ->assertSee('Mon compte')
+            ->assertDontSee('Connexion');
     }
 }
