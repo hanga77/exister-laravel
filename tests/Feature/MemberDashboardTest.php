@@ -8,7 +8,10 @@ use App\Models\Donation;
 use App\Models\Membership;
 use App\Models\ReferralCredit;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MemberDashboardTest extends TestCase
@@ -17,7 +20,7 @@ class MemberDashboardTest extends TestCase
 
     public function test_un_visiteur_non_connecte_est_redirige_vers_la_connexion(): void
     {
-        $this->get('/mon-compte')->assertRedirect('/login');
+        $this->get('/mon-compte')->assertRedirect('/connexion');
     }
 
     public function test_le_tableau_de_bord_affiche_l_absence_d_adhesion(): void
@@ -117,7 +120,7 @@ class MemberDashboardTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('current_password');
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('ancien-mot-de-passe', $membre->fresh()->password));
+        $this->assertTrue(Hash::check('ancien-mot-de-passe', $membre->fresh()->password));
     }
 
     public function test_changer_le_mot_de_passe_avec_le_bon_mot_de_passe_actuel_fonctionne(): void
@@ -132,7 +135,7 @@ class MemberDashboardTest extends TestCase
             'current_password' => 'ancien-mot-de-passe',
         ]);
 
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('nouveau-mot-de-passe', $membre->fresh()->password));
+        $this->assertTrue(Hash::check('nouveau-mot-de-passe', $membre->fresh()->password));
     }
 
     public function test_changer_l_email_sans_le_mot_de_passe_actuel_est_refuse(): void
@@ -150,7 +153,7 @@ class MemberDashboardTest extends TestCase
 
     public function test_changer_l_email_reinitialise_la_verification_et_renvoie_le_lien(): void
     {
-        \Illuminate\Support\Facades\Notification::fake();
+        Notification::fake();
 
         $membre = User::factory()->create([
             'email' => 'ancien@example.com',
@@ -167,6 +170,6 @@ class MemberDashboardTest extends TestCase
         $response->assertRedirect(route('verification.notice'));
         $this->assertSame('nouveau@example.com', $membre->fresh()->email);
         $this->assertNull($membre->fresh()->email_verified_at);
-        \Illuminate\Support\Facades\Notification::assertSentTo($membre->fresh(), \Illuminate\Auth\Notifications\VerifyEmail::class);
+        Notification::assertSentTo($membre->fresh(), VerifyEmail::class);
     }
 }

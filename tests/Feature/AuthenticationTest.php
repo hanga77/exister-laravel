@@ -17,7 +17,7 @@ class AuthenticationTest extends TestCase
     {
         Notification::fake();
 
-        $response = $this->post('/register', [
+        $response = $this->post('/inscription', [
             'name' => 'Marie Curie',
             'email' => 'marie@example.com',
             'password' => 'mot-de-passe-solide',
@@ -34,7 +34,7 @@ class AuthenticationTest extends TestCase
         Notification::fake();
         $parrain = User::factory()->create();
 
-        $this->post('/register', [
+        $this->post('/inscription', [
             'name' => 'Marie Curie',
             'email' => 'marie@example.com',
             'password' => 'mot-de-passe-solide',
@@ -49,7 +49,7 @@ class AuthenticationTest extends TestCase
     {
         Notification::fake();
 
-        $response = $this->post('/register', [
+        $response = $this->post('/inscription', [
             'name' => 'Marie Curie',
             'email' => 'marie@example.com',
             'password' => 'mot-de-passe-solide',
@@ -72,7 +72,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create(['password' => bcrypt('mot-de-passe-solide')]);
 
-        $response = $this->post('/login', [
+        $response = $this->post('/connexion', [
             'email' => $user->email,
             'password' => 'mot-de-passe-solide',
         ]);
@@ -87,5 +87,30 @@ class AuthenticationTest extends TestCase
 
         $user = User::factory()->create();
         $this->actingAs($user)->get('/confirm-password')->assertNotFound();
+    }
+
+    public function test_l_inscription_est_limitee_en_debit(): void
+    {
+        // Mot de passe de confirmation volontairement erroné : chaque tentative échoue la
+        // validation (422) sans jamais créer ni connecter d'utilisateur, ce qui permettrait
+        // sinon au middleware "guest" d'intercepter les tentatives suivantes avant même
+        // qu'elles n'atteignent le throttle et fausserait le test.
+        for ($i = 1; $i <= 6; $i++) {
+            $this->post(route('register'), [
+                'name' => 'Marie Curie',
+                'email' => "marie{$i}@example.com",
+                'password' => 'mot-de-passe-solide',
+                'password_confirmation' => 'ne-correspond-pas',
+            ]);
+        }
+
+        $response = $this->post(route('register'), [
+            'name' => 'Marie Curie',
+            'email' => 'marie7@example.com',
+            'password' => 'mot-de-passe-solide',
+            'password_confirmation' => 'ne-correspond-pas',
+        ]);
+
+        $response->assertStatus(429);
     }
 }

@@ -27,7 +27,7 @@ class MembershipPaymentTest extends TestCase
 
     public function test_un_visiteur_non_connecte_ne_peut_pas_payer_une_adhesion(): void
     {
-        $this->get('/mon-compte/adhesion/payer')->assertRedirect('/login');
+        $this->get('/mon-compte/adhesion/payer')->assertRedirect('/connexion');
     }
 
     public function test_un_paiement_mobile_money_sans_credit_cree_une_adhesion_pending_et_redirige_vers_campay(): void
