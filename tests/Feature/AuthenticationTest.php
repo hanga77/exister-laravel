@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -78,5 +79,13 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect('/mon-compte');
+    }
+
+    public function test_la_route_confirm_password_n_existe_plus(): void
+    {
+        $this->assertFalse(Route::has('password.confirm'));
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/confirm-password')->assertNotFound();
     }
 }
