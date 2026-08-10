@@ -58,8 +58,8 @@ class ConfirmPayment
             return;
         }
 
-        if ($providerStatus !== 'SUCCESSFUL') {
-            // Un échec d'adhésion ne fait rien avancer sur la Membership elle-même (la ligne
+        if ($providerStatus === 'FAILED') {
+            // Un échec définitif ne fait rien avancer sur la Membership elle-même (la ligne
             // reste pending, le membre peut retenter le paiement) — mais tout crédit de
             // parrainage consommé pour ce paiement raté doit être restauré disponible, sinon
             // il serait perdu définitivement (aucune resource admin ne permet de le réactiver).
@@ -67,6 +67,15 @@ class ConfirmPayment
                 ->where('status', ReferralCreditStatus::Consumed)
                 ->update(['status' => ReferralCreditStatus::Available, 'membership_id' => null]);
 
+            return;
+        }
+
+        if ($providerStatus !== 'SUCCESSFUL') {
+            // Statut intermédiaire (ex. PENDING pendant que le membre confirme sur son
+            // téléphone) : on ne touche à rien — ni la Membership, ni les crédits consommés,
+            // qui doivent rester réservés tant que le paiement peut encore réussir. Les
+            // libérer ici permettrait un double usage du même crédit si le paiement finit
+            // par réussir après une revérification intermédiaire (filet de sécurité planifié).
             return;
         }
 

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\ConfirmPayment;
 use App\Enums\MembershipStatus;
 use App\Enums\ReferralCreditStatus;
+use App\Mail\MembershipConfirmed;
 use App\Models\Membership;
 use App\Models\ReferralCredit;
 use App\Models\User;
@@ -86,7 +87,7 @@ class MembershipPaymentConfirmationTest extends TestCase
 
         app(ConfirmPayment::class)->handle($adhesion, 'SUCCESSFUL');
 
-        Mail::assertSent(\App\Mail\MembershipConfirmed::class, function (\App\Mail\MembershipConfirmed $mail) use ($adhesion, $membre) {
+        Mail::assertSent(MembershipConfirmed::class, function (MembershipConfirmed $mail) use ($adhesion, $membre) {
             return $mail->hasTo($membre->email) && $mail->membership->is($adhesion);
         });
     }
@@ -116,5 +117,47 @@ class MembershipPaymentConfirmationTest extends TestCase
         $this->assertSame(ReferralCreditStatus::Available, $credit->status);
         $this->assertNull($credit->membership_id);
         $this->assertSame(MembershipStatus::Pending, $adhesion->fresh()->status);
+    }
+
+    public function test_un_paiement_d_adhesion_encore_en_attente_ne_liberere_pas_le_credit_consomme(): void
+    {
+        Mail::fake();
+        $adhesion = Membership::factory()->create(['status' => MembershipStatus::Pending]);
+        $credit = ReferralCredit::factory()->create([
+            'status' => ReferralCreditStatus::Consumed,
+            'membership_id' => $adhesion->id,
+        ]);
+
+        // PENDING = le paiement CamPay n'a pas encore abouti (le membre n'a pas fini de
+        // confirmer sur son téléphone) mais peut encore réussir : le crédit doit rester
+        // réservé, sinon un double usage devient possible si le paiement finit par réussir.
+        app(ConfirmPayment::class)->handle($adhesion, 'PENDING');
+
+        $credit->refresh();
+        $this->assertSame(ReferralCreditStatus::Consumed, $credit->status);
+        $this->assertSame($adhesion->id, $credit->membership_id);
+        $this->assertSame(MembershipStatus::Pending, $adhesion->fresh()->status);
+    }
+
+    public function test_l_echec_d_une_adhesion_ne_libere_pas_les_credits_deja_disponibles_d_un_autre_paiement(): void
+    {
+        Mail::fake();
+        $parrain = User::factory()->create();
+        $adhesionEnEchec = Membership::factory()->for($parrain)->create(['status' => MembershipStatus::Pending]);
+        $creditConsomme = ReferralCredit::factory()->create([
+            'referrer_id' => $parrain->id,
+            'status' => ReferralCreditStatus::Consumed,
+            'membership_id' => $adhesionEnEchec->id,
+        ]);
+        $creditDejaDisponible = ReferralCredit::factory()->create([
+            'referrer_id' => $parrain->id,
+            'status' => ReferralCreditStatus::Available,
+        ]);
+
+        app(ConfirmPayment::class)->handle($adhesionEnEchec, 'FAILED');
+
+        $this->assertSame(ReferralCreditStatus::Available, $creditConsomme->fresh()->status);
+        $this->assertSame(ReferralCreditStatus::Available, $creditDejaDisponible->fresh()->status);
+        $this->assertNull($creditDejaDisponible->fresh()->membership_id);
     }
 }
