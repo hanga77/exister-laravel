@@ -3,9 +3,7 @@
 @section('content')
     <section class="mx-auto max-w-4xl px-4 py-12">
         <h1 class="text-3xl font-bold text-brand-dark">{{ $page->title }}</h1>
-        @if ($page->getFirstMediaUrl('hero'))
-            <img src="{{ $page->getFirstMediaUrl('hero') }}" alt="{{ $page->title }}" class="mt-6 w-full rounded-xl object-cover">
-        @endif
+        <img src="{{ $page->getFirstMediaUrl('hero') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $page->title }}" class="mt-6 w-full rounded-xl object-cover">
         <div class="prose prose-brand mt-6 max-w-none">
             {!! $page->body !!}
         </div>
@@ -18,9 +16,7 @@
                 <div class="mt-6 grid gap-6 md:grid-cols-4">
                     @foreach ($team as $membre)
                         <div class="rounded-xl bg-white p-4 text-center shadow-sm">
-                            @if ($membre->getFirstMediaUrl('photo'))
-                                <img src="{{ $membre->getFirstMediaUrl('photo') }}" alt="{{ $membre->name }}" class="mx-auto h-24 w-24 rounded-full object-cover">
-                            @endif
+                            <img src="{{ $membre->getFirstMediaUrl('photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $membre->name }}" class="mx-auto h-24 w-24 rounded-full object-cover">
                             <p class="mt-2 font-semibold text-brand-dark">{{ $membre->name }}</p>
                             <p class="text-sm text-gray-600">{{ $membre->role_title }}</p>
                             @if ($membre->is_leadership)

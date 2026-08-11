@@ -25,7 +25,7 @@
             <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
                 @forelse ($donorImages as $photo)
                     <figure>
-                        <img src="{{ $photo->getFirstMediaUrl('image') }}" alt="{{ $photo->caption }}" class="h-40 w-full rounded-lg object-cover">
+                        <img src="{{ $photo->getFirstMediaUrl('image') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $photo->caption }}" class="h-40 w-full rounded-lg object-cover">
                         @if ($photo->caption)
                             <figcaption class="mt-1 text-xs text-gray-600">{{ $photo->caption }}</figcaption>
                         @endif

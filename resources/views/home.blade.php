@@ -71,9 +71,7 @@
             <div class="mt-6 grid gap-6 md:grid-cols-4">
                 @foreach ($leadership as $membre)
                     <div class="text-center">
-                        @if ($membre->getFirstMediaUrl('photo'))
-                            <img src="{{ $membre->getFirstMediaUrl('photo') }}" alt="{{ $membre->name }}" class="mx-auto h-24 w-24 rounded-full object-cover">
-                        @endif
+                        <img src="{{ $membre->getFirstMediaUrl('photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $membre->name }}" class="mx-auto h-24 w-24 rounded-full object-cover">
                         <p class="mt-2 font-semibold text-brand-dark">{{ $membre->name }}</p>
                         <p class="text-sm text-gray-600">{{ $membre->role_title }}</p>
                     </div>

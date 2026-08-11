@@ -1,9 +1,7 @@
 @props(['project'])
 
 <div class="rounded-xl border border-brand-soft bg-white p-4 shadow-sm">
-    @if ($project->getFirstMediaUrl('featured'))
-        <img src="{{ $project->getFirstMediaUrl('featured') }}" alt="{{ $project->title }}" class="mb-3 h-40 w-full rounded-lg object-cover">
-    @endif
+    <img src="{{ $project->getFirstMediaUrl('featured') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $project->title }}" class="mb-3 h-40 w-full rounded-lg object-cover">
     <h3 class="text-lg font-semibold text-brand-dark">{{ $project->title }}</h3>
     <p class="mt-1 text-sm text-gray-600">{{ $project->subtitle }}</p>
     @if ((float) $project->goal_amount > 0)

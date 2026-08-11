@@ -26,9 +26,7 @@
 
         @if ($center->manager_name || $center->getFirstMediaUrl('manager_photo'))
             <div class="mt-8 flex items-center gap-4 rounded-xl bg-brand-soft p-4">
-                @if ($center->getFirstMediaUrl('manager_photo'))
-                    <img src="{{ $center->getFirstMediaUrl('manager_photo') }}" alt="{{ $center->manager_name }}" class="h-16 w-16 rounded-full object-cover">
-                @endif
+                <img src="{{ $center->getFirstMediaUrl('manager_photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $center->manager_name }}" class="h-16 w-16 rounded-full object-cover">
                 <div>
                     <p class="text-xs text-gray-500">Responsable du centre</p>
                     <p class="font-semibold text-brand-dark">{{ $center->manager_name }}</p>

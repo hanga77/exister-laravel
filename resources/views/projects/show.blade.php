@@ -9,9 +9,7 @@
         <h1 class="mt-4 text-3xl font-bold text-brand-dark">{{ $project->title }}</h1>
         <p class="mt-2 text-lg text-gray-600">{{ $project->subtitle }}</p>
 
-        @if ($project->getFirstMediaUrl('featured'))
-            <img src="{{ $project->getFirstMediaUrl('featured') }}" alt="{{ $project->title }}" class="mt-6 w-full rounded-xl object-cover">
-        @endif
+        <img src="{{ $project->getFirstMediaUrl('featured') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $project->title }}" class="mt-6 w-full rounded-xl object-cover">
 
         @if ((float) $project->goal_amount > 0)
             @php

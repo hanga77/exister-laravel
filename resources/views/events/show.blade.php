@@ -15,9 +15,7 @@
             <p class="text-sm text-gray-500">{{ $event->location }}</p>
         @endif
 
-        @if ($event->getFirstMediaUrl('featured'))
-            <img src="{{ $event->getFirstMediaUrl('featured') }}" alt="{{ $event->title }}" class="mt-6 w-full rounded-xl object-cover">
-        @endif
+        <img src="{{ $event->getFirstMediaUrl('featured') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $event->title }}" class="mt-6 w-full rounded-xl object-cover">
 
         <div class="prose prose-brand mt-6 max-w-none">
             {!! $event->description !!}

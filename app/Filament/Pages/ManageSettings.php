@@ -76,6 +76,16 @@ class ManageSettings extends Page
                         ->label('Image de chargement (préloader)')
                         ->collection('loader')
                         ->image(),
+                    SpatieMediaLibraryFileUpload::make('default_avatar')
+                        ->label('Photo par défaut (personne sans photo)')
+                        ->helperText('Utilisée pour les membres d\'équipe et responsables de centre qui n\'ont pas encore de photo.')
+                        ->collection('default_avatar')
+                        ->image(),
+                    SpatieMediaLibraryFileUpload::make('default_placeholder')
+                        ->label('Image par défaut (contenu sans photo)')
+                        ->helperText('Utilisée pour les projets, articles, événements, orphelinats et partenaires sans photo.')
+                        ->collection('default_placeholder')
+                        ->image(),
                 ])
                     ->columns(2)
                     ->livewireSubmitHandler('save')

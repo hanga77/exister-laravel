@@ -11,9 +11,7 @@
             <p class="mt-2 text-sm text-gray-500">{{ $post->published_at->format('d/m/Y') }}</p>
         @endif
 
-        @if ($post->getFirstMediaUrl('featured'))
-            <img src="{{ $post->getFirstMediaUrl('featured') }}" alt="{{ $post->title }}" class="mt-6 w-full rounded-xl object-cover">
-        @endif
+        <img src="{{ $post->getFirstMediaUrl('featured') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $post->title }}" class="mt-6 w-full rounded-xl object-cover">
 
         <div class="prose prose-brand mt-6 max-w-none">
             {!! $post->body !!}
