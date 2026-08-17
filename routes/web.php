@@ -10,6 +10,7 @@ use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\Webhooks\CamPayWebhookController;
 use App\Http\Controllers\Webhooks\PayPalWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -31,7 +32,10 @@ Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.
 Route::get('/faire-un-don', [DonationController::class, 'show'])->name('donate.show');
 Route::post('/faire-un-don', [DonationController::class, 'store'])->name('donate.store');
 Route::get('/dons/retour', [DonationController::class, 'returned'])->name('donate.return');
-Route::get('/devenir-benevole', [PageController::class, 'volunteer'])->name('volunteer');
+Route::get('/devenir-benevole', [VolunteerController::class, 'show'])->name('volunteer');
+Route::post('/devenir-benevole', [VolunteerController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('volunteer.store');
 
 Route::get('/mon-compte', [MemberDashboardController::class, 'show'])
     ->middleware(['auth', 'verified'])
