@@ -67,4 +67,19 @@ class VolunteerApplicationTest extends TestCase
 
         $this->assertDatabaseCount('volunteers', 2);
     }
+
+    public function test_une_erreur_de_candidature_ne_fuite_pas_vers_le_formulaire_newsletter_du_footer(): void
+    {
+        // Le footer newsletter est inclus sur toutes les pages publiques et lit sa propre
+        // cle de session ('newsletter_status') et son propre error bag ('newsletter') :
+        // une erreur sur ce formulaire ne doit jamais s'afficher dans l'encart newsletter.
+        $response = $this->post('/devenir-benevole', [
+            'full_name' => 'Awa Ndiaye',
+            'email' => 'pas-un-email',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $response->assertSessionDoesntHaveErrors('email', null, 'newsletter');
+        $response->assertSessionMissing('newsletter_status');
+    }
 }

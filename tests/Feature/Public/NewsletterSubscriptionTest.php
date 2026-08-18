@@ -33,7 +33,7 @@ class NewsletterSubscriptionTest extends TestCase
     public function test_l_inscription_echoue_avec_un_email_invalide(): void
     {
         $this->post('/newsletter', ['email' => 'pas-un-email'])
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('email', null, 'newsletter');
     }
 
     public function test_un_abonne_deja_actif_ne_recoit_pas_un_second_email(): void

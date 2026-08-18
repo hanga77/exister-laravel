@@ -14,14 +14,14 @@ class NewsletterController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $data = $request->validateWithBag('newsletter', [
             'email' => ['required', 'email', 'max:255'],
         ]);
 
         $subscriber = NewsletterSubscriber::where('email', $data['email'])->first();
 
         if ($subscriber && is_null($subscriber->unsubscribed_at)) {
-            return back()->with('status', 'Vous êtes déjà inscrit·e à la newsletter.');
+            return back()->with('newsletter_status', 'Vous êtes déjà inscrit·e à la newsletter.');
         }
 
         if ($subscriber) {
@@ -42,7 +42,7 @@ class NewsletterController extends Controller
 
         Mail::to($subscriber->email)->send(new NewsletterConfirmation($subscriber));
 
-        return back()->with('status', 'Vérifiez votre boîte mail pour confirmer votre inscription à la newsletter.');
+        return back()->with('newsletter_status', 'Vérifiez votre boîte mail pour confirmer votre inscription à la newsletter.');
     }
 
     public function confirm(string $token): View
