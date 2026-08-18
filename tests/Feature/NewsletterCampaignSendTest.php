@@ -66,8 +66,25 @@ class NewsletterCampaignSendTest extends TestCase
         (new SendNewsletterCampaignJob($campagne))->handle();
 
         $campagne->refresh();
-        $this->assertNotNull($campagne->sent_at);
-        $this->assertSame(0, $campagne->recipients_count);
+        // Si tous les envois echouent, la campagne ne doit pas etre marquee comme
+        // envoyee : elle resterait bloquee definitivement sans qu'aucun email n'ait
+        // ete livre. Elle reste un brouillon modifiable/renvoyable.
+        $this->assertNull($campagne->sent_at);
+    }
+
+    public function test_le_job_ne_renvoie_pas_une_campagne_deja_envoyee(): void
+    {
+        Mail::fake();
+        $campagne = NewsletterCampaign::factory()->create([
+            'sent_at' => now()->subDay(),
+            'recipients_count' => 5,
+        ]);
+        NewsletterSubscriber::factory()->create(['confirmed_at' => now(), 'unsubscribed_at' => null]);
+
+        (new SendNewsletterCampaignJob($campagne))->handle();
+
+        Mail::assertNothingSent();
+        $this->assertSame(5, $campagne->fresh()->recipients_count);
     }
 
     public function test_l_action_envoyer_met_en_file_le_job_d_envoi(): void

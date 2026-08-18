@@ -18,12 +18,20 @@ class SendNewsletterCampaignJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public int $tries = 1;
+
     public function __construct(public readonly NewsletterCampaign $campaign)
     {
     }
 
     public function handle(): void
     {
+        if ($this->campaign->isSent()) {
+            // Double-clic sur l'action, deux onglets admin ouverts, ou tentative de retry
+            // de la queue : ne jamais renvoyer une campagne deja marquee comme envoyee.
+            return;
+        }
+
         $abonnes = NewsletterSubscriber::whereNotNull('confirmed_at')
             ->whereNull('unsubscribed_at')
             ->get();
@@ -45,9 +53,14 @@ class SendNewsletterCampaignJob implements ShouldQueue
             }
         }
 
-        $this->campaign->update([
-            'sent_at' => now(),
-            'recipients_count' => $envoyes,
-        ]);
+        if ($envoyes > 0) {
+            // Si tous les envois ont echoue, on ne marque pas la campagne comme envoyee :
+            // elle reste un brouillon modifiable/renvoyable plutot que d'etre bloquee
+            // definitivement sans qu'aucun email n'ait effectivement ete livre.
+            $this->campaign->update([
+                'sent_at' => now(),
+                'recipients_count' => $envoyes,
+            ]);
+        }
     }
 }
