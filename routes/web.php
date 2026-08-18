@@ -42,6 +42,7 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('newsletter.store');
 Route::get('/newsletter/confirmer/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
+Route::get('/newsletter/desabonnement/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
 Route::get('/mon-compte', [MemberDashboardController::class, 'show'])
     ->middleware(['auth', 'verified'])

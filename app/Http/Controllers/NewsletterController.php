@@ -55,4 +55,13 @@ class NewsletterController extends Controller
 
         return view('pages.newsletter-confirmed');
     }
+
+    public function unsubscribe(string $token): View
+    {
+        $subscriber = NewsletterSubscriber::where('token', $token)->firstOrFail();
+
+        $subscriber->update(['unsubscribed_at' => now()]);
+
+        return view('pages.newsletter-unsubscribed');
+    }
 }
