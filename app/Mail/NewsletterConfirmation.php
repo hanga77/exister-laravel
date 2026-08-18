@@ -24,6 +24,6 @@ class NewsletterConfirmation extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.newsletter-confirmation');
+        return new Content(markdown: 'emails.newsletter-confirmation');
     }
 }

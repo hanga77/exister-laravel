@@ -25,6 +25,9 @@ class NewsletterSubscriptionTest extends TestCase
         ]);
 
         Mail::assertSent(NewsletterConfirmation::class, fn (NewsletterConfirmation $mail) => $mail->hasTo('awa@example.com'));
+
+        $abonne = NewsletterSubscriber::where('email', 'awa@example.com')->firstOrFail();
+        $this->assertStringContainsString('Confirmez votre inscription', (new NewsletterConfirmation($abonne))->render());
     }
 
     public function test_l_inscription_echoue_avec_un_email_invalide(): void

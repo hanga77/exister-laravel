@@ -27,6 +27,6 @@ class NewsletterCampaignMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.newsletter-campaign');
+        return new Content(markdown: 'emails.newsletter-campaign');
     }
 }

@@ -24,6 +24,6 @@ class VolunteerApproved extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.volunteer-approved');
+        return new Content(markdown: 'emails.volunteer-approved');
     }
 }

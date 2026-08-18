@@ -33,6 +33,16 @@ class NewsletterCampaignSendTest extends TestCase
         Mail::assertSent(NewsletterCampaignMail::class, fn (NewsletterCampaignMail $mail) => $mail->hasTo($confirmeActif->email));
     }
 
+    public function test_le_mail_de_campagne_se_rend_avec_le_contenu_de_la_campagne(): void
+    {
+        $campagne = NewsletterCampaign::factory()->create(['body' => '<p>Contenu unique de la campagne de test</p>']);
+        $abonne = NewsletterSubscriber::factory()->create(['confirmed_at' => now(), 'unsubscribed_at' => null]);
+
+        $rendu = (new NewsletterCampaignMail($campagne, $abonne))->render();
+
+        $this->assertStringContainsString('Contenu unique de la campagne de test', $rendu);
+    }
+
     public function test_le_job_renseigne_sent_at_et_recipients_count(): void
     {
         Mail::fake();

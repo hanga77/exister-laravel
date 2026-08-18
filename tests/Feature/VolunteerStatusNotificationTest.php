@@ -26,6 +26,8 @@ class VolunteerStatusNotificationTest extends TestCase
         app(NotifyVolunteerStatusChange::class)->handle($benevole);
 
         Mail::assertSent(VolunteerApproved::class, fn (VolunteerApproved $mail) => $mail->hasTo($benevole->email) && $mail->volunteer->is($benevole));
+
+        $this->assertStringContainsString('Bienvenue parmi nos bénévoles', (new VolunteerApproved($benevole))->render());
     }
 
     public function test_une_candidature_refusee_envoie_l_email_de_refus(): void
@@ -36,6 +38,8 @@ class VolunteerStatusNotificationTest extends TestCase
         app(NotifyVolunteerStatusChange::class)->handle($benevole);
 
         Mail::assertSent(VolunteerRejected::class, fn (VolunteerRejected $mail) => $mail->hasTo($benevole->email) && $mail->volunteer->is($benevole));
+
+        $this->assertStringContainsString('candidature de bénévole', (new VolunteerRejected($benevole))->render());
     }
 
     public function test_une_candidature_en_attente_n_envoie_aucun_email(): void

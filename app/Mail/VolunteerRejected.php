@@ -24,6 +24,6 @@ class VolunteerRejected extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.volunteer-rejected');
+        return new Content(markdown: 'emails.volunteer-rejected');
     }
 }
