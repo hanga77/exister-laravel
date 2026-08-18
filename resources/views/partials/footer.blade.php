@@ -32,6 +32,23 @@
             </ul>
         </div>
     </div>
+    <div class="border-t border-white/10 px-4 py-8">
+        <div class="mx-auto max-w-6xl">
+            @if (session('status'))
+                <p class="mb-3 text-sm text-white/90">{{ session('status') }}</p>
+            @endif
+            <form method="POST" action="{{ route('newsletter.store') }}" class="flex flex-col gap-2 sm:flex-row sm:items-start">
+                @csrf
+                <div class="flex-1">
+                    <input type="email" name="email" placeholder="Votre email" value="{{ old('email') }}" class="w-full rounded-lg border-0 px-4 py-2 text-brand-dark">
+                    @error('email') <p class="mt-1 text-sm text-red-300">{{ $message }}</p> @enderror
+                </div>
+                <button type="submit" class="rounded-full bg-brand-primary px-6 py-2 font-semibold text-white hover:bg-white hover:text-brand-dark">
+                    S'inscrire à la newsletter
+                </button>
+            </form>
+        </div>
+    </div>
     <div class="border-t border-white/10 py-4 text-center text-xs text-white/60">
         &copy; {{ now()->year }} {{ $setting->site_name }}. Tous droits réservés.
     </div>

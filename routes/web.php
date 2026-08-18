@@ -7,6 +7,7 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
@@ -36,6 +37,11 @@ Route::get('/devenir-benevole', [VolunteerController::class, 'show'])->name('vol
 Route::post('/devenir-benevole', [VolunteerController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('volunteer.store');
+
+Route::post('/newsletter', [NewsletterController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('newsletter.store');
+Route::get('/newsletter/confirmer/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 
 Route::get('/mon-compte', [MemberDashboardController::class, 'show'])
     ->middleware(['auth', 'verified'])
