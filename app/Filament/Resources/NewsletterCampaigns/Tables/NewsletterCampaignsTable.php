@@ -2,6 +2,10 @@
 
 namespace App\Filament\Resources\NewsletterCampaigns\Tables;
 
+use App\Jobs\SendNewsletterCampaignJob;
+use App\Models\NewsletterCampaign;
+use App\Models\NewsletterSubscriber;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -31,6 +35,12 @@ class NewsletterCampaignsTable
                 //
             ])
             ->recordActions([
+                Action::make('send')
+                    ->label('Envoyer')
+                    ->visible(fn (NewsletterCampaign $record) => is_null($record->sent_at))
+                    ->requiresConfirmation()
+                    ->modalDescription(fn () => 'Envoyer cette campagne à '.NewsletterSubscriber::whereNotNull('confirmed_at')->whereNull('unsubscribed_at')->count().' abonné(s) confirmé(s) ?')
+                    ->action(fn (NewsletterCampaign $record) => SendNewsletterCampaignJob::dispatch($record)),
                 EditAction::make(),
             ])
             ->toolbarActions([
