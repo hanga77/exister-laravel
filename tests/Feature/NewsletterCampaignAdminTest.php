@@ -48,4 +48,16 @@ class NewsletterCampaignAdminTest extends TestCase
 
         $this->assertSame('Objet envoyé', $campagne->fresh()->subject);
     }
+
+    public function test_un_editeur_ne_peut_pas_gerer_les_campagnes_newsletter(): void
+    {
+        $this->actingAs(User::factory()->editor()->create());
+
+        $this->get('/admin/newsletter-campaigns')->assertForbidden();
+    }
+
+    public function test_un_admin_peut_gerer_les_campagnes_newsletter(): void
+    {
+        $this->get('/admin/newsletter-campaigns')->assertOk();
+    }
 }
