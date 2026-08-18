@@ -40,6 +40,18 @@ class SendCamPayReminderEmailsTest extends TestCase
         $this->assertTrue($engagement->fresh()->next_reminder_at->isSameDay($originalNextReminderAt->addMonthNoOverflow()));
     }
 
+    public function test_l_email_de_rappel_se_rend_reellement(): void
+    {
+        // Sans Mail::fake() : Mail::fake() n'effectue jamais de rendu reel, donc ce test
+        // est le seul filet contre une vue mail qui casse silencieusement (composant
+        // <x-mail::message> non resolu par exemple).
+        $engagement = DonationPledge::factory()->create(['donor_name' => 'Awa Ndiaye']);
+
+        $rendu = (new DonationReminder($engagement, 'https://example.com/pay'))->render();
+
+        $this->assertStringContainsString('Bonjour Awa Ndiaye', $rendu);
+    }
+
     public function test_n_envoie_rien_pour_un_engagement_annule(): void
     {
         Mail::fake();

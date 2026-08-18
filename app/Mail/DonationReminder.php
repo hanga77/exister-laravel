@@ -26,6 +26,6 @@ class DonationReminder extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.donation-reminder');
+        return new Content(markdown: 'emails.donation-reminder');
     }
 }
