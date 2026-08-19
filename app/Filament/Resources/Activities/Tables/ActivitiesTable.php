@@ -3,11 +3,16 @@
 namespace App\Filament\Resources\Activities\Tables;
 
 use App\Enums\ActivityStatus;
+use App\Models\Activity;
+use App\Services\Facebook\FacebookGraphService;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use RuntimeException;
 
 class ActivitiesTable
 {
@@ -33,6 +38,11 @@ class ActivitiesTable
                     ->label('Date')
                     ->date('d/m/Y')
                     ->sortable(),
+                TextColumn::make('facebook_published_at')
+                    ->label('Publiée sur Facebook le')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('Non publiée')
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -46,6 +56,31 @@ class ActivitiesTable
                 //
             ])
             ->recordActions([
+                Action::make('publishToFacebook')
+                    ->label('Publier sur Facebook')
+                    ->visible(fn (Activity $record) => is_null($record->facebook_published_at))
+                    ->requiresConfirmation()
+                    ->action(function (Activity $record) {
+                        try {
+                            $postId = app(FacebookGraphService::class)->publishActivity($record);
+
+                            $record->update([
+                                'facebook_post_id' => $postId,
+                                'facebook_published_at' => now(),
+                            ]);
+
+                            Notification::make()
+                                ->title('Activité publiée sur Facebook')
+                                ->success()
+                                ->send();
+                        } catch (RuntimeException $e) {
+                            Notification::make()
+                                ->title('Échec de la publication Facebook')
+                                ->body($e->getMessage())
+                                ->danger()
+                                ->send();
+                        }
+                    }),
                 EditAction::make(),
             ])
             ->toolbarActions([
