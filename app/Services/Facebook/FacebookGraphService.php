@@ -38,7 +38,13 @@ class FacebookGraphService
                 throw new RuntimeException('Publication Facebook (photo) a échoué: '.$response->body());
             }
 
-            return (string) $response->json('post_id');
+            $postId = (string) $response->json('post_id');
+
+            if ($postId === '') {
+                throw new RuntimeException('Publication Facebook (photo): identifiant de post absent de la réponse.');
+            }
+
+            return $postId;
         }
 
         $response = Http::asForm()->post("https://graph.facebook.com/v19.0/{$this->pageId}/feed", [
@@ -50,6 +56,12 @@ class FacebookGraphService
             throw new RuntimeException('Publication Facebook a échoué: '.$response->body());
         }
 
-        return (string) $response->json('id');
+        $postId = (string) $response->json('id');
+
+        if ($postId === '') {
+            throw new RuntimeException('Publication Facebook: identifiant de post absent de la réponse.');
+        }
+
+        return $postId;
     }
 }

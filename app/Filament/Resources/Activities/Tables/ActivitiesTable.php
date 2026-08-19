@@ -12,6 +12,7 @@ use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Http\Client\ConnectionException;
 use RuntimeException;
 
 class ActivitiesTable
@@ -72,6 +73,12 @@ class ActivitiesTable
                             Notification::make()
                                 ->title('Activité publiée sur Facebook')
                                 ->success()
+                                ->send();
+                        } catch (ConnectionException $e) {
+                            Notification::make()
+                                ->title('Échec de la publication Facebook')
+                                ->body('La connexion à Facebook a échoué — la publication a peut-être tout de même abouti, vérifiez la page Facebook avant de réessayer.')
+                                ->danger()
                                 ->send();
                         } catch (RuntimeException $e) {
                             Notification::make()

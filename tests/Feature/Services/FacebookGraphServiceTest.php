@@ -90,4 +90,31 @@ class FacebookGraphServiceTest extends TestCase
 
         app(FacebookGraphService::class)->publishActivity($activite);
     }
+
+    public function test_publishActivity_avec_photo_leve_une_exception_si_post_id_absent_de_la_reponse_200(): void
+    {
+        Http::fake([
+            '*/photos' => Http::response(['ok' => true], 200),
+        ]);
+
+        $activite = Activity::factory()->create(['description' => null]);
+        $activite->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('gallery');
+
+        $this->expectException(RuntimeException::class);
+
+        app(FacebookGraphService::class)->publishActivity($activite);
+    }
+
+    public function test_publishActivity_sans_photo_leve_une_exception_si_id_absent_de_la_reponse_200(): void
+    {
+        Http::fake([
+            '*/feed' => Http::response(['ok' => true], 200),
+        ]);
+
+        $activite = Activity::factory()->create(['description' => null]);
+
+        $this->expectException(RuntimeException::class);
+
+        app(FacebookGraphService::class)->publishActivity($activite);
+    }
 }
