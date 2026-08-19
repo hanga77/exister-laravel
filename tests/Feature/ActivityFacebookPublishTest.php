@@ -79,4 +79,28 @@ class ActivityFacebookPublishTest extends TestCase
         $this->assertNull($activite->facebook_post_id);
         $this->assertNull($activite->facebook_published_at);
     }
+
+    public function test_une_activite_deja_publiee_ne_declenche_pas_un_second_appel_facebook(): void
+    {
+        Http::fake();
+
+        $activite = Activity::factory()->create([
+            'facebook_post_id' => 'FB-POST-EXISTANT',
+            'facebook_published_at' => now(),
+        ]);
+
+        // visible() n'est qu'un filtre de rendu côté client : Filament ne revérifie
+        // pas isVisible() côté serveur avant d'exécuter l'action (seul isDisabled()
+        // l'est). On simule directement un second onglet admin / replay de requête en
+        // montant puis en appelant l'action, en contournant l'assertion de visibilité
+        // que callTableAction() effectue par commodité de test.
+        Livewire::test(ListActivities::class)
+            ->mountTableAction('publishToFacebook', $activite)
+            ->callMountedTableAction();
+
+        Http::assertNothingSent();
+
+        $activite->refresh();
+        $this->assertSame('FB-POST-EXISTANT', $activite->facebook_post_id);
+    }
 }

@@ -62,6 +62,19 @@ class ActivitiesTable
                     ->visible(fn (Activity $record) => is_null($record->facebook_published_at))
                     ->requiresConfirmation()
                     ->action(function (Activity $record) {
+                        if ($record->facebook_published_at !== null) {
+                            // Double-clic sur l'action, deux onglets admin ouverts, ou retry
+                            // apres un timeout : ne jamais republier une activite deja marquee
+                            // comme publiee. visible() n'est qu'un filtre de rendu et n'est pas
+                            // revalide cote serveur par Filament avant l'execution de l'action.
+                            Notification::make()
+                                ->title('Cette activité est déjà publiée sur Facebook.')
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
+
                         try {
                             $postId = app(FacebookGraphService::class)->publishActivity($record);
 
