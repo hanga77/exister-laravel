@@ -51,13 +51,4 @@ class PageController extends Controller
 
         return redirect()->route('contact.show')->with('status', 'Votre message a bien été envoyé, nous vous répondrons rapidement.');
     }
-
-    public function volunteer(): View
-    {
-        return view('pages.coming-soon', [
-            'title' => 'Devenir bénévole',
-            'heading' => 'Les candidatures en ligne arrivent bientôt',
-            'message' => "En attendant l'ouverture du formulaire de candidature, contactez-nous directement pour rejoindre l'équipe de bénévoles.",
-        ]);
-    }
 }
