@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Activities\Tables;
 
 use App\Enums\ActivityStatus;
+use App\Enums\UserRole;
 use App\Models\Activity;
 use App\Services\Facebook\FacebookGraphService;
 use Filament\Actions\Action;
@@ -59,8 +60,9 @@ class ActivitiesTable
             ->recordActions([
                 Action::make('publishToFacebook')
                     ->label('Publier sur Facebook')
-                    ->visible(fn (Activity $record) => is_null($record->facebook_published_at))
+                    ->visible(fn (Activity $record) => is_null($record->facebook_published_at) && auth()->user()?->role === UserRole::Admin)
                     ->requiresConfirmation()
+                    ->modalDescription('Cette activité sera publiée sur la page Facebook de l\'association. Cette action est irréversible depuis l\'administration.')
                     ->action(function (Activity $record) {
                         if ($record->facebook_published_at !== null) {
                             // Double-clic sur l'action, deux onglets admin ouverts, ou retry

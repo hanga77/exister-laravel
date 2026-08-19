@@ -103,4 +103,21 @@ class ActivityFacebookPublishTest extends TestCase
         $activite->refresh();
         $this->assertSame('FB-POST-EXISTANT', $activite->facebook_post_id);
     }
+
+    public function test_un_editeur_ne_voit_pas_l_action_publier_sur_facebook(): void
+    {
+        $this->actingAs(User::factory()->editor()->create());
+        $activite = Activity::factory()->create();
+
+        Livewire::test(ListActivities::class)
+            ->assertTableActionHidden('publishToFacebook', $activite);
+    }
+
+    public function test_un_admin_voit_l_action_publier_sur_facebook(): void
+    {
+        $activite = Activity::factory()->create();
+
+        Livewire::test(ListActivities::class)
+            ->assertTableActionVisible('publishToFacebook', $activite);
+    }
 }
