@@ -20,6 +20,7 @@ class Activity extends Model implements HasMedia
         return [
             'status' => ActivityStatus::class,
             'date' => 'date',
+            'facebook_published_at' => 'datetime',
         ];
     }
 
