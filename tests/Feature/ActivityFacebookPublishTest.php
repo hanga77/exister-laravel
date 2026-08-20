@@ -120,4 +120,25 @@ class ActivityFacebookPublishTest extends TestCase
         Livewire::test(ListActivities::class)
             ->assertTableActionVisible('publishToFacebook', $activite);
     }
+
+    public function test_un_editeur_ne_peut_pas_publier_en_contournant_l_interface(): void
+    {
+        Http::fake();
+        $this->actingAs(User::factory()->editor()->create());
+        $activite = Activity::factory()->create();
+
+        // visible() n'est qu'un filtre de rendu côté client : sans vérification du rôle
+        // à l'intérieur du closure de l'action, un Editor pourrait invoquer l'action côté
+        // serveur en contournant l'UI (même technique que le test de non-republication
+        // ci-dessus, appliquée ici à la dimension rôle plutôt qu'au statut de publication).
+        Livewire::test(ListActivities::class)
+            ->mountTableAction('publishToFacebook', $activite)
+            ->callMountedTableAction();
+
+        Http::assertNothingSent();
+
+        $activite->refresh();
+        $this->assertNull($activite->facebook_post_id);
+        $this->assertNull($activite->facebook_published_at);
+    }
 }

@@ -64,6 +64,19 @@ class ActivitiesTable
                     ->requiresConfirmation()
                     ->modalDescription('Cette activité sera publiée sur la page Facebook de l\'association. Cette action est irréversible depuis l\'administration.')
                     ->action(function (Activity $record) {
+                        if (auth()->user()?->role !== UserRole::Admin) {
+                            // visible() n'est qu'un filtre de rendu et n'est pas revalide cote
+                            // serveur par Filament : sans cette verification, un appel direct de
+                            // l'action (contournant l'UI) permettrait a un Editor de publier sur
+                            // la page Facebook publique de l'association.
+                            Notification::make()
+                                ->title('Seul un administrateur peut publier sur Facebook.')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
                         if ($record->facebook_published_at !== null) {
                             // Double-clic sur l'action, deux onglets admin ouverts, ou retry
                             // apres un timeout : ne jamais republier une activite deja marquee
