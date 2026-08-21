@@ -58,4 +58,42 @@ class LayoutTest extends TestCase
             ->assertSee('Mon compte')
             ->assertDontSee('Connexion');
     }
+
+    public function test_le_favicon_par_defaut_s_affiche_sans_configuration_admin(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('rel="icon"', false)
+            ->assertSee(asset('images/brand/fav.png'), false);
+    }
+
+    public function test_le_favicon_configure_par_l_admin_remplace_le_defaut(): void
+    {
+        Setting::current()->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('favicon');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(Setting::current()->getFirstMediaUrl('favicon'), false);
+    }
+
+    public function test_le_loader_est_present_sur_la_page(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="page-loader"', false);
+    }
+
+    public function test_le_loader_configure_par_l_admin_remplace_le_defaut(): void
+    {
+        Setting::current()->addMedia($this->fixture())->preservingOriginal()->toMediaCollection('loader');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(Setting::current()->getFirstMediaUrl('loader'), false);
+    }
+
+    private function fixture(): string
+    {
+        return __DIR__.'/../../fixtures/test-image.jpg';
+    }
 }
