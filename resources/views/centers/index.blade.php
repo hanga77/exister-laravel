@@ -1,18 +1,17 @@
 @extends('layouts.public')
 
 @section('content')
+    <section class="bg-brand-soft py-12">
+        <div class="mx-auto max-w-6xl px-4">
+            <p class="text-xs font-semibold uppercase tracking-widest text-brand-primary">Nos centres</p>
+            <h1 class="mt-2 text-3xl font-bold text-brand-dark md:text-4xl">Nos orphelinats</h1>
+        </div>
+    </section>
+
     <section class="mx-auto max-w-6xl px-4 py-12">
-        <h1 class="text-3xl font-bold text-brand-dark">Nos orphelinats</h1>
-        <div class="mt-6 grid gap-6 md:grid-cols-3">
+        <div class="grid gap-6 md:grid-cols-3">
             @forelse ($centers as $centre)
-                <a href="{{ route('centers.show', $centre->slug) }}" class="rounded-xl border border-brand-soft bg-white p-4 shadow-sm hover:shadow-md">
-                    <img src="{{ $centre->getFirstMediaUrl('gallery') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $centre->name }}" class="mb-3 h-40 w-full rounded-lg object-cover">
-                    <p class="font-semibold text-brand-dark">{{ $centre->name }}</p>
-                    <p class="text-sm text-gray-600">{{ $centre->city }}</p>
-                    @if ($centre->residents_count)
-                        <p class="mt-2 text-sm text-brand-primary">{{ $centre->residents_count }} résidents accompagnés</p>
-                    @endif
-                </a>
+                <x-center-card :center="$centre" />
             @empty
                 <p class="text-gray-600">Aucun orphelinat référencé pour le moment.</p>
             @endforelse
