@@ -1,21 +1,26 @@
 @extends('layouts.public')
 
 @section('content')
-    <section class="mx-auto max-w-6xl px-4 py-12">
-        <h1 class="text-3xl font-bold text-brand-dark">Galerie photos</h1>
+    <section class="bg-brand-soft py-12">
+        <div class="mx-auto max-w-6xl px-4">
+            <p class="text-xs font-semibold uppercase tracking-widest text-brand-primary">En images</p>
+            <h1 class="mt-2 text-3xl font-bold text-brand-dark md:text-4xl">Galerie photos</h1>
+        </div>
+    </section>
 
-        <div class="mt-6 flex flex-wrap gap-2">
+    <section class="mx-auto max-w-6xl px-4 py-12">
+        <div class="flex flex-wrap gap-2">
             @foreach ($centers as $centre)
                 <a
                     href="{{ route('gallery.index', ['filtre' => $centre->slug]) }}"
-                    class="rounded-full px-4 py-1 text-sm {{ $activeCenter && $activeCenter->is($centre) ? 'bg-brand-primary text-white' : 'bg-brand-soft text-brand-dark' }}"
+                    class="rounded-full px-4 py-1.5 text-sm font-medium transition {{ $activeCenter && $activeCenter->is($centre) ? 'bg-brand-primary text-white' : 'bg-brand-soft text-brand-dark hover:bg-brand-primary/10' }}"
                 >
                     {{ $centre->name }}
                 </a>
             @endforeach
             <a
                 href="{{ route('gallery.index', ['filtre' => 'donateurs']) }}"
-                class="rounded-full px-4 py-1 text-sm {{ $filtre === 'donateurs' ? 'bg-brand-primary text-white' : 'bg-brand-soft text-brand-dark' }}"
+                class="rounded-full px-4 py-1.5 text-sm font-medium transition {{ $filtre === 'donateurs' ? 'bg-brand-primary text-white' : 'bg-brand-soft text-brand-dark hover:bg-brand-primary/10' }}"
             >
                 Galerie des donateurs
             </a>
@@ -24,10 +29,10 @@
         @if ($filtre === 'donateurs')
             <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
                 @forelse ($donorImages as $photo)
-                    <figure>
-                        <img src="{{ $photo->getFirstMediaUrl('image') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $photo->caption }}" class="h-40 w-full rounded-lg object-cover">
+                    <figure class="group overflow-hidden rounded-2xl shadow-sm ring-1 ring-brand-soft transition hover:shadow-lg">
+                        <img src="{{ $photo->getFirstMediaUrl('image') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $photo->caption }}" class="h-40 w-full object-cover transition group-hover:scale-105">
                         @if ($photo->caption)
-                            <figcaption class="mt-1 text-xs text-gray-600">{{ $photo->caption }}</figcaption>
+                            <figcaption class="px-3 py-2 text-xs text-gray-600">{{ $photo->caption }}</figcaption>
                         @endif
                     </figure>
                 @empty
@@ -37,7 +42,9 @@
         @else
             <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
                 @forelse ($media as $item)
-                    <img src="{{ $item->getUrl() }}" alt="{{ $activeCenter?->name }}" class="h-40 w-full rounded-lg object-cover">
+                    <div class="group overflow-hidden rounded-2xl shadow-sm ring-1 ring-brand-soft transition hover:shadow-lg">
+                        <img src="{{ $item->getUrl() }}" alt="{{ $activeCenter?->name }}" class="h-40 w-full object-cover transition group-hover:scale-105">
+                    </div>
                 @empty
                     <p class="text-gray-600">Aucune photo pour ce centre pour le moment.</p>
                 @endforelse
