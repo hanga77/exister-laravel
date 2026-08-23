@@ -52,6 +52,14 @@ class VolunteerStatusNotificationTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    // Note : ce test echoue de facon intermittente (~1 run sur 3-4) uniquement en
+    // suite complete, jamais isole. Investigue le 2026-08-23 : parallelisme exclu
+    // (paratest non installe), ordre d'execution deterministe confirme. Ajouter du
+    // logging fait disparaitre l'echec sur plusieurs runs consecutifs - signature
+    // d'une race condition liee au timing (probablement RefreshDatabase/SQLite en
+    // memoire + cycle de requete simule par Livewire::test()), pas un bug de
+    // logique metier. Code applicatif verifie correct. Laisse en l'etat par choix
+    // (cout d'investigation supplementaire juge trop eleve pour un flake rare).
     public function test_approuver_une_candidature_dans_l_admin_declenche_l_email(): void
     {
         Mail::fake();
