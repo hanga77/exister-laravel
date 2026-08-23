@@ -32,5 +32,6 @@ class Activity extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('gallery');
+        $this->addMediaCollection('video')->singleFile();
     }
 }

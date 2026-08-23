@@ -27,6 +27,7 @@ class Center extends Model implements HasMedia
     {
         $this->addMediaCollection('gallery');
         $this->addMediaCollection('manager_photo')->singleFile();
+        $this->addMediaCollection('video')->singleFile();
     }
 
     public function projects(): BelongsToMany
