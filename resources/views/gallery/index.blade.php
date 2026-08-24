@@ -48,6 +48,17 @@
                 @empty
                     <p class="text-gray-600">Aucune photo pour ce centre pour le moment.</p>
                 @endforelse
+
+                @if ($activeCenter && ($activeCenter->video_url || $activeCenter->getFirstMediaUrl('video')))
+                    <details class="group overflow-hidden rounded-2xl shadow-sm ring-1 ring-brand-soft transition hover:shadow-lg [&_summary::-webkit-details-marker]:hidden">
+                        <summary class="flex h-40 w-full cursor-pointer list-none items-center justify-center bg-brand-dark text-3xl text-white">
+                            <span aria-hidden="true">▶</span>
+                        </summary>
+                        <div class="p-3">
+                            @include('partials.video-player', ['videoUrl' => $activeCenter->video_url, 'videoFileUrl' => $activeCenter->getFirstMediaUrl('video')])
+                        </div>
+                    </details>
+                @endif
             </div>
         @endif
     </section>
