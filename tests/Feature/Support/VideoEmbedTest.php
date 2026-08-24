@@ -41,4 +41,24 @@ class VideoEmbedTest extends TestCase
         $this->assertNull(VideoEmbed::embedUrl(null));
         $this->assertNull(VideoEmbed::embedUrl(''));
     }
+
+    public function test_isPlayable_est_faux_pour_un_lien_non_reconnu_sans_fichier(): void
+    {
+        $this->assertFalse(VideoEmbed::isPlayable('https://example.com/pas-une-video', null));
+    }
+
+    public function test_isPlayable_est_vrai_pour_un_lien_non_reconnu_avec_fichier(): void
+    {
+        $this->assertTrue(VideoEmbed::isPlayable('https://example.com/pas-une-video', 'https://cdn.example.com/video.mp4'));
+    }
+
+    public function test_isPlayable_est_vrai_pour_un_lien_reconnu(): void
+    {
+        $this->assertTrue(VideoEmbed::isPlayable('https://youtu.be/dQw4w9WgXcQ', null));
+    }
+
+    public function test_isPlayable_est_faux_sans_lien_ni_fichier(): void
+    {
+        $this->assertFalse(VideoEmbed::isPlayable(null, null));
+    }
 }

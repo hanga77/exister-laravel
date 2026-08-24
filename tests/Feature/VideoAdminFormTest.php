@@ -25,7 +25,7 @@ class VideoAdminFormTest extends TestCase
 
     public function test_le_lien_video_d_un_projet_est_enregistre(): void
     {
-        $projet = Project::factory()->create();
+        $projet = Project::factory()->hasAttached(Center::factory())->create();
 
         Livewire::test(EditProject::class, ['record' => $projet->getRouteKey()])
             ->fillForm(['video_url' => 'https://youtu.be/dQw4w9WgXcQ'])

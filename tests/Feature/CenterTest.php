@@ -47,7 +47,7 @@ class CenterTest extends TestCase
         $centreA = Center::factory()->create();
         $centreB = Center::factory()->create();
 
-        $projet->centers()->sync([$centreA->id, $centreB->id]);
+        $projet->centers()->attach([$centreA->id, $centreB->id]);
 
         $this->assertCount(2, $projet->fresh()->centers);
     }

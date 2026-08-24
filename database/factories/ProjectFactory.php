@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Center;
 use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -26,14 +25,5 @@ class ProjectFactory extends Factory
             'goal_amount' => fake()->numberBetween(500_000, 5_000_000),
             'is_published' => true,
         ];
-    }
-
-    public function configure(): static
-    {
-        return $this->afterCreating(function (Project $project) {
-            if ($project->centers()->count() === 0) {
-                $project->centers()->attach(Center::factory()->create());
-            }
-        });
     }
 }

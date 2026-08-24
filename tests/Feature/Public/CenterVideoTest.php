@@ -52,4 +52,19 @@ class CenterVideoTest extends TestCase
             ->assertSee('Distribution sans vidéo')
             ->assertDontSee('Voir la vidéo');
     }
+
+    public function test_une_activite_avec_lien_video_mal_forme_et_sans_fichier_n_affiche_pas_de_lien(): void
+    {
+        $centre = Center::factory()->create();
+        Activity::factory()->for($centre)->create([
+            'title' => 'Distribution avec lien invalide',
+            'status' => ActivityStatus::Completed,
+            'video_url' => 'https://example.com/pas-une-video',
+        ]);
+
+        $this->get(route('centers.show', $centre->slug))
+            ->assertOk()
+            ->assertSee('Distribution avec lien invalide')
+            ->assertDontSee('Voir la vidéo');
+    }
 }

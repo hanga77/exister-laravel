@@ -17,7 +17,7 @@ class CenterController extends Controller
 
     public function show(Center $center): View
     {
-        $center->load(['projects', 'activities' => fn ($query) => $query->orderByDesc('date')]);
+        $center->load(['projects', 'activities' => fn ($query) => $query->with('media')->orderByDesc('date')]);
 
         return view('centers.show', [
             'center' => $center,

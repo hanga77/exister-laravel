@@ -29,4 +29,14 @@ class GalleryVideoTest extends TestCase
         $response->assertOk();
         $this->assertStringNotContainsString('<iframe', $response->getContent());
     }
+
+    public function test_la_galerie_n_affiche_pas_de_badge_pour_un_lien_video_mal_forme_sans_fichier(): void
+    {
+        $centre = Center::factory()->create(['name' => 'Foyer Espérance', 'video_url' => 'https://example.com/pas-une-video']);
+
+        $response = $this->get('/galerie?filtre='.$centre->slug);
+
+        $response->assertOk();
+        $response->assertDontSee('▶', false);
+    }
 }

@@ -61,7 +61,7 @@
                             @if ($activite->date)
                                 <p class="text-xs text-gray-500">{{ $activite->date->format('d/m/Y') }}</p>
                             @endif
-                            @if ($activite->video_url || $activite->getFirstMediaUrl('video'))
+                            @if (\App\Support\VideoEmbed::isPlayable($activite->video_url, $activite->getFirstMediaUrl('video')))
                                 <details class="mt-2">
                                     <summary class="cursor-pointer text-sm font-medium text-brand-primary">▶ Voir la vidéo</summary>
                                     @include('partials.video-player', ['videoUrl' => $activite->video_url, 'videoFileUrl' => $activite->getFirstMediaUrl('video')])
@@ -83,7 +83,7 @@
                             @if ($activite->date)
                                 <p class="text-xs text-gray-500">{{ $activite->date->format('d/m/Y') }}</p>
                             @endif
-                            @if ($activite->video_url || $activite->getFirstMediaUrl('video'))
+                            @if (\App\Support\VideoEmbed::isPlayable($activite->video_url, $activite->getFirstMediaUrl('video')))
                                 <details class="mt-2">
                                     <summary class="cursor-pointer text-sm font-medium text-brand-primary">▶ Voir la vidéo</summary>
                                     @include('partials.video-player', ['videoUrl' => $activite->video_url, 'videoFileUrl' => $activite->getFirstMediaUrl('video')])

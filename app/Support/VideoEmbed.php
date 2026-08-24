@@ -20,4 +20,9 @@ final class VideoEmbed
 
         return null;
     }
+
+    public static function isPlayable(?string $url, ?string $fileUrl): bool
+    {
+        return self::embedUrl($url) !== null || ! empty($fileUrl);
+    }
 }
