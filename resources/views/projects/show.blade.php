@@ -39,6 +39,8 @@
             </div>
         @endif
 
+        @include('partials.video-player', ['videoUrl' => $project->video_url, 'videoFileUrl' => $project->getFirstMediaUrl('video')])
+
         @if ($project->centers->isNotEmpty())
             <div class="mt-10 border-t border-brand-soft pt-8">
                 <h2 class="text-xl font-semibold text-brand-dark">Orphelinats concernés</h2>
