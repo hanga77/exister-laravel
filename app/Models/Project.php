@@ -23,6 +23,7 @@ class Project extends Model implements HasMedia
     {
         $this->addMediaCollection('featured')->singleFile();
         $this->addMediaCollection('gallery');
+        $this->addMediaCollection('video')->singleFile();
     }
 
     protected function casts(): array

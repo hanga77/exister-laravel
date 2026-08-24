@@ -24,6 +24,8 @@
             </div>
         @endif
 
+        @include('partials.video-player', ['videoUrl' => $center->video_url, 'videoFileUrl' => $center->getFirstMediaUrl('video')])
+
         @if ($center->manager_name || $center->getFirstMediaUrl('manager_photo'))
             <div class="mt-8 flex items-center gap-4 rounded-2xl bg-brand-soft p-5">
                 <img src="{{ $center->getFirstMediaUrl('manager_photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $center->manager_name }}" class="h-16 w-16 rounded-full object-cover">
@@ -59,6 +61,12 @@
                             @if ($activite->date)
                                 <p class="text-xs text-gray-500">{{ $activite->date->format('d/m/Y') }}</p>
                             @endif
+                            @if (\App\Support\VideoEmbed::isPlayable($activite->video_url, $activite->getFirstMediaUrl('video')))
+                                <details class="mt-2">
+                                    <summary class="cursor-pointer text-sm font-medium text-brand-primary">▶ Voir la vidéo</summary>
+                                    @include('partials.video-player', ['videoUrl' => $activite->video_url, 'videoFileUrl' => $activite->getFirstMediaUrl('video')])
+                                </details>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
@@ -74,6 +82,12 @@
                             <p class="font-semibold text-brand-dark">{{ $activite->title }}</p>
                             @if ($activite->date)
                                 <p class="text-xs text-gray-500">{{ $activite->date->format('d/m/Y') }}</p>
+                            @endif
+                            @if (\App\Support\VideoEmbed::isPlayable($activite->video_url, $activite->getFirstMediaUrl('video')))
+                                <details class="mt-2">
+                                    <summary class="cursor-pointer text-sm font-medium text-brand-primary">▶ Voir la vidéo</summary>
+                                    @include('partials.video-player', ['videoUrl' => $activite->video_url, 'videoFileUrl' => $activite->getFirstMediaUrl('video')])
+                                </details>
                             @endif
                         </li>
                     @endforeach
