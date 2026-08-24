@@ -44,6 +44,13 @@ class ProjectForm
                 ->image()
                 ->multiple()
                 ->reorderable(),
+            TextInput::make('video_url')
+                ->label('Lien vidéo (YouTube/Vimeo)')
+                ->url(),
+            SpatieMediaLibraryFileUpload::make('video')
+                ->label('Vidéo (fichier)')
+                ->collection('video')
+                ->acceptedFileTypes(['video/mp4', 'video/quicktime']),
         ]);
     }
 }
