@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DonationPledgeStatus;
 use App\Enums\MembershipStatus;
 use App\Enums\ReferralCreditStatus;
 use App\Models\Donation;
+use App\Models\DonationPledge;
 use App\Models\Membership;
 use App\Models\Volunteer;
 use Illuminate\Http\RedirectResponse;
@@ -94,6 +96,13 @@ class MemberDashboardController extends Controller
                 'email' => 'anonymise@exister-org.invalid',
                 'phone' => null,
                 'motivation' => null,
+            ]);
+
+            DonationPledge::where('donor_email', $user->email)->update([
+                'status' => DonationPledgeStatus::Cancelled,
+                'donor_name' => 'Donateur anonymisé',
+                'donor_email' => null,
+                'donor_phone' => null,
             ]);
 
             $user->delete();

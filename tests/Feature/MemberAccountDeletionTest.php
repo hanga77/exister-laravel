@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DonationPledgeStatus;
 use App\Enums\VolunteerStatus;
 use App\Models\Donation;
+use App\Models\DonationPledge;
 use App\Models\Membership;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
@@ -73,5 +75,23 @@ class MemberAccountDeletionTest extends TestCase
         $this->actingAs($membre)->delete('/mon-compte', ['password' => 'secret']);
 
         $this->assertNull(Membership::find($adhesion->id));
+    }
+
+    public function test_la_suppression_anonymise_et_annule_les_engagements_de_dons_lies(): void
+    {
+        $membre = User::factory()->create(['email' => 'marie@example.com', 'password' => bcrypt('secret')]);
+        $engagement = DonationPledge::factory()->create([
+            'donor_email' => 'marie@example.com',
+            'donor_name' => 'Marie Curie',
+            'status' => DonationPledgeStatus::Active,
+        ]);
+
+        $this->actingAs($membre)->delete('/mon-compte', ['password' => 'secret']);
+
+        $engagement->refresh();
+        $this->assertSame(DonationPledgeStatus::Cancelled, $engagement->status);
+        $this->assertSame('Donateur anonymisé', $engagement->donor_name);
+        $this->assertNull($engagement->donor_email);
+        $this->assertNull($engagement->donor_phone);
     }
 }

@@ -38,6 +38,8 @@ class PageSeeder extends Seeder
                     .'<p>Ces données servent exclusivement à gérer votre compte, traiter vos dons et adhésions, étudier votre candidature bénévole, vous envoyer la newsletter si vous y êtes inscrit, ou répondre à votre message.</p>'
                     .'<h2>Combien de temps nous les conservons</h2>'
                     .'<p>Les messages de contact traités sont supprimés après 12 mois. Les candidatures bénévoles refusées sont supprimées après 24 mois. Les inscriptions à la newsletter jamais confirmées sont supprimées après 30 jours. Les données liées à un compte sont conservées tant que le compte existe.</p>'
+                    .'<h2>Cookies</h2>'
+                    .'<p>Notre site utilise uniquement un cookie de session technique, strictement nécessaire à son fonctionnement (par exemple pour vous garder connecté à votre compte). Nous n\'utilisons aucun cookie publicitaire ni traceur tiers. Ce type de cookie, indispensable au fonctionnement du site, est dispensé de consentement.</p>'
                     .'<h2>Vos droits</h2>'
                     .'<p>Si vous avez un compte, vous pouvez à tout moment télécharger une copie de vos données ou supprimer définitivement votre compte depuis la page <a href="/mon-compte">Mon compte</a>. La suppression de votre compte anonymise votre historique de dons et de candidature bénévole : nous conservons les montants et références à des fins comptables, mais plus vos coordonnées.</p>'
                     .'<p>Pour toute question sur vos données, contactez-nous via la page <a href="/contact">Contact</a>.</p>',
