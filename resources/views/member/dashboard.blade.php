@@ -61,6 +61,14 @@
             </div>
 
             <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-brand-soft md:col-span-2">
+                <h2 class="text-lg font-semibold text-brand-dark">Mes données</h2>
+                <p class="mt-2 text-gray-600">Téléchargez une copie de vos données personnelles à tout moment.</p>
+                <a href="{{ route('member.export') }}" class="mt-4 inline-block rounded-full border border-brand-primary px-5 py-2 text-sm font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-white">
+                    Télécharger mes données
+                </a>
+            </div>
+
+            <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-brand-soft md:col-span-2">
                 <h2 class="text-lg font-semibold text-brand-dark">Profil</h2>
                 <form method="POST" action="{{ route('member.profile.update') }}" class="mt-4 space-y-5">
                     @csrf

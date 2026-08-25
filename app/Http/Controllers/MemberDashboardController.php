@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MemberDashboardController extends Controller
 {
@@ -39,6 +40,23 @@ class MemberDashboardController extends Controller
             'availableCredit' => $availableCredit,
             'donations' => $donations,
         ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $user = $request->user();
+
+        $donnees = [
+            'profil' => $user->only(['name', 'email', 'phone', 'created_at']),
+            'dons' => Donation::where('donor_email', $user->email)
+                ->get(['reference', 'amount', 'currency', 'status', 'paid_at', 'created_at']),
+            'adhesions' => Membership::where('user_id', $user->id)
+                ->get(['status', 'amount', 'currency', 'started_at', 'expires_at']),
+        ];
+
+        return response()->streamDownload(function () use ($donnees) {
+            echo json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        }, 'mes-donnees-exister.json', ['Content-Type' => 'application/json']);
     }
 
     public function updateProfile(Request $request): RedirectResponse

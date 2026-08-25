@@ -51,6 +51,9 @@ Route::get('/mon-compte', [MemberDashboardController::class, 'show'])
 Route::patch('/mon-compte/profil', [MemberDashboardController::class, 'updateProfile'])
     ->middleware(['auth', 'verified'])
     ->name('member.profile.update');
+Route::get('/mon-compte/export', [MemberDashboardController::class, 'export'])
+    ->middleware(['auth', 'verified'])
+    ->name('member.export');
 
 Route::get('/mon-compte/adhesion/payer', [MembershipController::class, 'show'])
     ->middleware(['auth', 'verified'])
