@@ -28,7 +28,7 @@
         @endif
 
         <div class="prose prose-brand mt-8 max-w-none">
-            {!! $project->description !!}
+            <x-safe-html :html="$project->description" />
         </div>
 
         @if ($project->getMedia('gallery')->isNotEmpty())
@@ -64,7 +64,7 @@
                         <div class="rounded-2xl border border-brand-soft p-5">
                             <p class="font-semibold text-brand-dark">{{ $update->title }}</p>
                             <p class="text-xs text-gray-500">{{ $update->published_at->format('d/m/Y') }}</p>
-                            <div class="prose prose-sm mt-2 max-w-none">{!! $update->body !!}</div>
+                            <div class="prose prose-sm mt-2 max-w-none"><x-safe-html :html="$update->body" /></div>
                         </div>
                     @endforeach
                 </div>

@@ -13,7 +13,7 @@
         @endif
 
         <div class="prose prose-brand mt-8 max-w-none">
-            {!! $center->description !!}
+            <x-safe-html :html="$center->description" />
         </div>
 
         @if ($center->getMedia('gallery')->isNotEmpty())

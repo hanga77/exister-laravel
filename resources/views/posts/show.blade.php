@@ -14,7 +14,7 @@
         <img src="{{ $post->getFirstMediaUrl('featured') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $post->title }}" class="mt-8 h-64 w-full rounded-2xl object-cover shadow-sm md:h-96">
 
         <div class="prose prose-brand mt-8 max-w-none">
-            {!! $post->body !!}
+            <x-safe-html :html="$post->body" />
         </div>
 
         @if ($post->getMedia('gallery')->isNotEmpty())

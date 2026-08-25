@@ -6,7 +6,7 @@
         <h1 class="mt-2 text-3xl font-bold text-brand-dark md:text-4xl">{{ $page->title }}</h1>
         <img src="{{ $page->getFirstMediaUrl('hero') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $page->title }}" class="mt-8 h-64 w-full rounded-2xl object-cover shadow-sm md:h-96">
         <div class="prose prose-brand mt-8 max-w-none">
-            {!! $page->body !!}
+            <x-safe-html :html="$page->body" />
         </div>
     </section>
 

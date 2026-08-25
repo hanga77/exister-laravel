@@ -1,5 +1,5 @@
 <x-mail::message>
-{!! $campaign->body !!}
+<x-safe-html :html="$campaign->body" />
 
 ---
 

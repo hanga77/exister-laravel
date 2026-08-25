@@ -18,7 +18,7 @@
         <img src="{{ $event->getFirstMediaUrl('featured') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $event->title }}" class="mt-8 h-64 w-full rounded-2xl object-cover shadow-sm md:h-96">
 
         <div class="prose prose-brand mt-8 max-w-none">
-            {!! $event->description !!}
+            <x-safe-html :html="$event->description" />
         </div>
     </section>
 @endsection
