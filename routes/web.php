@@ -54,6 +54,9 @@ Route::patch('/mon-compte/profil', [MemberDashboardController::class, 'updatePro
 Route::get('/mon-compte/export', [MemberDashboardController::class, 'export'])
     ->middleware(['auth', 'verified'])
     ->name('member.export');
+Route::delete('/mon-compte', [MemberDashboardController::class, 'destroy'])
+    ->middleware(['auth', 'verified'])
+    ->name('member.destroy');
 
 Route::get('/mon-compte/adhesion/payer', [MembershipController::class, 'show'])
     ->middleware(['auth', 'verified'])

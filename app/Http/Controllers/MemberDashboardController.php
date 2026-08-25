@@ -6,8 +6,11 @@ use App\Enums\MembershipStatus;
 use App\Enums\ReferralCreditStatus;
 use App\Models\Donation;
 use App\Models\Membership;
+use App\Models\Volunteer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -57,6 +60,49 @@ class MemberDashboardController extends Controller
         return response()->streamDownload(function () use ($donnees) {
             echo json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         }, 'mes-donnees-exister.json', ['Content-Type' => 'application/json']);
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'password' => ['required'],
+        ]);
+
+        if (! Hash::check((string) $request->input('password'), $user->password)) {
+            return back()->withErrors([
+                'password' => 'Le mot de passe est incorrect.',
+            ]);
+        }
+
+        // Se déconnecter avant de supprimer l'utilisateur : le cycle du "remember token"
+        // déclenché par Auth::logout() enregistre le modèle (UPDATE). Fait après la
+        // suppression, ce même appel recréerait la ligne users (INSERT), puisque le
+        // modèle Eloquent conserve son id en mémoire après delete().
+        Auth::logout();
+
+        DB::transaction(function () use ($user) {
+            Donation::where('donor_email', $user->email)->update([
+                'donor_name' => 'Donateur anonymisé',
+                'donor_email' => null,
+                'donor_phone' => null,
+            ]);
+
+            Volunteer::where('user_id', $user->id)->update([
+                'full_name' => 'Bénévole anonymisé',
+                'email' => 'anonymise@exister-org.invalid',
+                'phone' => null,
+                'motivation' => null,
+            ]);
+
+            $user->delete();
+        });
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('status', 'Votre compte a été supprimé.');
     }
 
     public function updateProfile(Request $request): RedirectResponse
