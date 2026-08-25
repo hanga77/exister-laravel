@@ -11,12 +11,14 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\Webhooks\CamPayWebhookController;
 use App\Http\Controllers\Webhooks\PayPalWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 Route::get('/projets', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projets/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
