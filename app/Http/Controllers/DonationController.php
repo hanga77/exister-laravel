@@ -21,6 +21,8 @@ class DonationController extends Controller
     {
         return view('donations.create', [
             'projects' => Project::published()->orderBy('title')->get(),
+            'title' => 'Faire un don',
+            'description' => "Soutenez les orphelinats et foyers accompagnés par Exister en faisant un don.",
         ]);
     }
 

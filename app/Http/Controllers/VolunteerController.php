@@ -11,7 +11,10 @@ class VolunteerController extends Controller
 {
     public function show(): View
     {
-        return view('pages.volunteer');
+        return view('pages.volunteer', [
+            'title' => 'Devenir bénévole',
+            'description' => "Rejoignez Exister comme bénévole et participez à nos actions auprès des orphelinats du Cameroun.",
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

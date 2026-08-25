@@ -37,6 +37,8 @@ class GalleryController extends Controller
             'filtre' => $filtre,
             'media' => $media,
             'donorImages' => $donorImages,
+            'title' => 'Galerie',
+            'description' => "Photos des orphelinats, des activités et des donateurs de l'association Exister.",
         ]);
     }
 }

@@ -13,6 +13,8 @@ class ProjectController extends Controller
     {
         return view('projects.index', [
             'projects' => Project::published()->with('media')->latest('updated_at')->paginate(12),
+            'title' => 'Nos projets',
+            'description' => "Découvrez les projets d'Exister au service des orphelinats et foyers du Cameroun.",
         ]);
     }
 

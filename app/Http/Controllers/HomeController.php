@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Support\OrganizationStats;
+use App\Support\Seo;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -22,6 +23,7 @@ class HomeController extends Controller
         return view('home', [
             'stats' => OrganizationStats::compute(),
             'missionExcerpt' => $missionExcerpt,
+            'description' => Seo::description($missionExcerpt) ?: null,
             'featuredProjects' => Project::published()
                 ->where('status', ProjectStatus::Ongoing)
                 ->latest('updated_at')

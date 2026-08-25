@@ -17,6 +17,8 @@ class PostController extends Controller
                 ->orderByDesc('is_pinned')
                 ->orderByDesc('published_at')
                 ->paginate(12),
+            'title' => 'Actualités',
+            'description' => "Les dernières actualités et annonces de l'association Exister.",
         ]);
     }
 

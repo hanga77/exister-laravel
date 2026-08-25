@@ -16,6 +16,8 @@ class EventController extends Controller
         return view('events.index', [
             'upcoming' => $events->filter(fn (Event $event) => in_array($event->status, ['upcoming', 'ongoing'], true)),
             'past' => $events->filter(fn (Event $event) => $event->status === 'past')->sortByDesc('starts_at'),
+            'title' => 'Événements',
+            'description' => "Les événements à venir et passés organisés par l'association Exister.",
         ]);
     }
 

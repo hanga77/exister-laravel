@@ -14,6 +14,8 @@ class CenterController extends Controller
     {
         return view('centers.index', [
             'centers' => Center::with('media')->orderBy('name')->get(),
+            'title' => 'Nos orphelinats',
+            'description' => 'Les orphelinats et foyers accompagnés durablement par Exister au Cameroun.',
         ]);
     }
 
