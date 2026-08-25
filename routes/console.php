@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('donations:recheck-pending-campay')->everyFifteenMinutes();
 Schedule::command('donations:send-campay-reminders')->daily();
+Schedule::command('rgpd:purge-donnees-expirees')->daily();
