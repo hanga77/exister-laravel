@@ -1,10 +1,38 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    @php
+        $setting = \App\Models\Setting::current();
+        $seoTitle = $title ?? $setting->site_name;
+        $seoDescription = $description ?? $setting->tagline ?? $setting->site_name;
+        $seoImage = $image ?? ($setting->getFirstMediaUrl('logo') ?: asset('images/brand/fav.png'));
+        $organizationSchema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'NGO',
+            'name' => $setting->site_name,
+            'url' => url('/'),
+            'logo' => $setting->getFirstMediaUrl('logo') ?: asset('images/brand/fav.png'),
+            'email' => $setting->contact_email,
+            'telephone' => $setting->contact_phone,
+            'address' => $setting->address,
+        ], fn ($value) => $value !== null && $value !== '');
+    @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? \App\Models\Setting::current()->site_name }}</title>
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
     <link rel="icon" href="{{ \App\Models\Setting::current()->getFirstMediaUrl('favicon') ?: asset('images/brand/fav.png') }}">
+    <script type="application/ld+json">{!! json_encode($organizationSchema) !!}</script>
+    @stack('jsonld')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white font-sans text-brand-dark antialiased">
