@@ -27,5 +27,21 @@ class PageSeeder extends Seeder
                     .'<p>Notre objectif : transformer la vie des orphelins et des enfants défavorisés en leur offrant non seulement un soutien matériel, mais aussi les outils et l\'environnement nécessaires pour construire un avenir meilleur.</p>',
             ],
         );
+
+        Page::updateOrCreate(
+            ['slug' => 'confidentialite'],
+            [
+                'title' => 'Politique de confidentialité',
+                'body' => '<h2>Quelles données nous collectons</h2>'
+                    .'<p>Lorsque vous créez un compte, faites un don, adhérez à l\'association, postulez comme bénévole, vous inscrivez à la newsletter ou nous contactez, nous collectons uniquement les informations nécessaires : nom, adresse email, téléphone, et selon le cas, les informations liées au paiement (montant, référence de transaction).</p>'
+                    .'<h2>Pourquoi nous les collectons</h2>'
+                    .'<p>Ces données servent exclusivement à gérer votre compte, traiter vos dons et adhésions, étudier votre candidature bénévole, vous envoyer la newsletter si vous y êtes inscrit, ou répondre à votre message.</p>'
+                    .'<h2>Combien de temps nous les conservons</h2>'
+                    .'<p>Les messages de contact traités sont supprimés après 12 mois. Les candidatures bénévoles refusées sont supprimées après 24 mois. Les inscriptions à la newsletter jamais confirmées sont supprimées après 30 jours. Les données liées à un compte sont conservées tant que le compte existe.</p>'
+                    .'<h2>Vos droits</h2>'
+                    .'<p>Si vous avez un compte, vous pouvez à tout moment télécharger une copie de vos données ou supprimer définitivement votre compte depuis la page <a href="/mon-compte">Mon compte</a>. La suppression de votre compte anonymise votre historique de dons et de candidature bénévole : nous conservons les montants et références à des fins comptables, mais plus vos coordonnées.</p>'
+                    .'<p>Pour toute question sur vos données, contactez-nous via la page <a href="/contact">Contact</a>.</p>',
+            ],
+        );
     }
 }

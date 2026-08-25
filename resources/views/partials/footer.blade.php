@@ -26,6 +26,7 @@
             <ul class="mt-2 space-y-1">
                 <li><a href="{{ route('projects.index') }}" class="hover:text-white">Projets</a></li>
                 <li><a href="{{ route('volunteer') }}" class="hover:text-white">Devenir bénévole</a></li>
+                <li><a href="{{ route('privacy') }}" class="hover:text-white">Confidentialité</a></li>
                 @if ($setting->facebook_url)
                     <li><a href="{{ $setting->facebook_url }}" class="hover:text-white" target="_blank" rel="noopener">Facebook</a></li>
                 @endif

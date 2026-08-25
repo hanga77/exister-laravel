@@ -28,6 +28,7 @@ Route::get('/orphelinats', [CenterController::class, 'index'])->name('centers.in
 Route::get('/orphelinats/{center:slug}', [CenterController::class, 'show'])->name('centers.show');
 Route::get('/galerie', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/a-propos', [PageController::class, 'about'])->name('about');
+Route::get('/confidentialite', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
 Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.store');
 Route::get('/faire-un-don', [DonationController::class, 'show'])->name('donate.show');
