@@ -61,6 +61,14 @@
             </div>
 
             <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-brand-soft md:col-span-2">
+                <h2 class="text-lg font-semibold text-brand-dark">Mes données</h2>
+                <p class="mt-2 text-gray-600">Téléchargez une copie de vos données personnelles à tout moment.</p>
+                <a href="{{ route('member.export') }}" class="mt-4 inline-block rounded-full border border-brand-primary px-5 py-2 text-sm font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-white">
+                    Télécharger mes données
+                </a>
+            </div>
+
+            <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-brand-soft md:col-span-2">
                 <h2 class="text-lg font-semibold text-brand-dark">Profil</h2>
                 <form method="POST" action="{{ route('member.profile.update') }}" class="mt-4 space-y-5">
                     @csrf
@@ -111,6 +119,29 @@
                     <button type="submit"
                         class="rounded-full bg-brand-primary px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary/30 focus:ring-offset-2">
                         Enregistrer
+                    </button>
+                </form>
+            </div>
+
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-6 md:col-span-2">
+                <h2 class="text-lg font-semibold text-red-700">Zone dangereuse</h2>
+                <p class="mt-2 text-sm text-red-700">La suppression de votre compte est définitive. Votre historique de dons et de candidature bénévole sera anonymisé mais conservé à des fins comptables.</p>
+                <form method="POST" action="{{ route('member.destroy') }}" class="mt-4 space-y-4">
+                    @csrf
+                    @method('DELETE')
+                    <div>
+                        <label class="block text-sm font-medium text-red-700">Mot de passe</label>
+                        <input type="password" name="password"
+                            class="mt-1.5 w-full rounded-xl border border-red-300 bg-white px-4 py-2.5 text-sm text-brand-dark shadow-sm transition focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                        @error('password') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <label class="flex items-start gap-2 text-sm text-red-700">
+                        <input type="checkbox" required class="mt-1">
+                        Je comprends que cette action est définitive et anonymisera mon historique de dons et de candidature bénévole.
+                    </label>
+                    <button type="submit"
+                        class="rounded-full bg-red-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:ring-offset-2">
+                        Supprimer définitivement mon compte
                     </button>
                 </form>
             </div>

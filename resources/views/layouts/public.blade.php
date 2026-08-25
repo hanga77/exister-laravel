@@ -11,11 +11,18 @@
     @include('partials.preloader')
     @include('partials.header')
 
+    @session('status')
+        <div class="mx-auto max-w-4xl px-4 pt-6">
+            <p class="rounded-lg bg-green-50 px-4 py-3 text-sm font-medium text-green-700">{{ $value }}</p>
+        </div>
+    @endsession
+
     <main>
         {{ $slot ?? '' }}
         @yield('content')
     </main>
 
     @include('partials.footer')
+    @include('partials.cookie-notice')
 </body>
 </html>

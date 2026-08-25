@@ -28,6 +28,7 @@ Route::get('/orphelinats', [CenterController::class, 'index'])->name('centers.in
 Route::get('/orphelinats/{center:slug}', [CenterController::class, 'show'])->name('centers.show');
 Route::get('/galerie', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/a-propos', [PageController::class, 'about'])->name('about');
+Route::get('/confidentialite', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
 Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.store');
 Route::get('/faire-un-don', [DonationController::class, 'show'])->name('donate.show');
@@ -50,6 +51,12 @@ Route::get('/mon-compte', [MemberDashboardController::class, 'show'])
 Route::patch('/mon-compte/profil', [MemberDashboardController::class, 'updateProfile'])
     ->middleware(['auth', 'verified'])
     ->name('member.profile.update');
+Route::get('/mon-compte/export', [MemberDashboardController::class, 'export'])
+    ->middleware(['auth', 'verified'])
+    ->name('member.export');
+Route::delete('/mon-compte', [MemberDashboardController::class, 'destroy'])
+    ->middleware(['auth', 'verified'])
+    ->name('member.destroy');
 
 Route::get('/mon-compte/adhesion/payer', [MembershipController::class, 'show'])
     ->middleware(['auth', 'verified'])

@@ -26,6 +26,15 @@ class PageController extends Controller
         ]);
     }
 
+    public function privacy(): View
+    {
+        $page = Page::where('slug', 'confidentialite')->firstOrFail();
+
+        return view('pages.privacy', [
+            'page' => $page,
+        ]);
+    }
+
     public function contactShow(): View
     {
         return view('pages.contact');
