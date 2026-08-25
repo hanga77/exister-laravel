@@ -1,5 +1,23 @@
 @extends('layouts.public')
 
+@push('jsonld')
+    @php
+        $eventSchema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Event',
+            'name' => $event->title,
+            'startDate' => $event->starts_at->toIso8601String(),
+            'endDate' => $event->ends_at?->toIso8601String(),
+            'description' => \App\Support\Seo::description($event->description),
+            'location' => $event->location ? [
+                '@type' => 'Place',
+                'name' => $event->location,
+            ] : null,
+        ], fn ($value) => $value !== null);
+    @endphp
+    <script type="application/ld+json">{!! json_encode($eventSchema, JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
+
 @section('content')
     <section class="mx-auto max-w-3xl px-4 py-12">
         <a href="{{ route('events.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:underline">

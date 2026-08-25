@@ -31,7 +31,7 @@
     <meta name="twitter:description" content="{{ $seoDescription }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
     <link rel="icon" href="{{ \App\Models\Setting::current()->getFirstMediaUrl('favicon') ?: asset('images/brand/fav.png') }}">
-    <script type="application/ld+json">{!! json_encode($organizationSchema) !!}</script>
+    <script type="application/ld+json">{!! json_encode($organizationSchema, JSON_UNESCAPED_UNICODE) !!}</script>
     @stack('jsonld')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

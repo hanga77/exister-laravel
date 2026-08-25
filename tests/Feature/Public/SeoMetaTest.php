@@ -51,4 +51,15 @@ class SeoMetaTest extends TestCase
         $response->assertSee('"email":"contact@exister-test.org"', false);
         $response->assertSee('"telephone":"+237600000000"', false);
     }
+
+    public function test_le_json_ld_organisation_n_echappe_pas_les_accents_en_unicode(): void
+    {
+        Setting::current()->update(['site_name' => 'Association Éducation']);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('"name":"Association Éducation"', false);
+        $response->assertDontSee('u00e9', false);
+    }
 }
