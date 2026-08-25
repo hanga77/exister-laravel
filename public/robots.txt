@@ -1,2 +1,4 @@
 User-agent: *
-Disallow:
+Disallow: /mon-compte
+
+Sitemap: https://exister-org.com/sitemap.xml
