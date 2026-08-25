@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\ActivityStatus;
 use App\Models\Center;
+use App\Models\Setting;
+use App\Support\Seo;
 use Illuminate\View\View;
 
 class CenterController extends Controller
@@ -23,6 +25,9 @@ class CenterController extends Controller
             'center' => $center,
             'plannedActivities' => $center->activities->where('status', ActivityStatus::Planned),
             'completedActivities' => $center->activities->where('status', ActivityStatus::Completed),
+            'title' => $center->name,
+            'description' => Seo::description($center->description),
+            'image' => $center->getFirstMediaUrl('gallery') ?: Setting::current()->defaultPlaceholderUrl(),
         ]);
     }
 }

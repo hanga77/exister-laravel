@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\Setting;
+use App\Support\Seo;
 use Illuminate\View\View;
 
 class PostController extends Controller
@@ -22,6 +24,11 @@ class PostController extends Controller
     {
         abort_unless(Post::published()->whereKey($post->id)->exists(), 404);
 
-        return view('posts.show', ['post' => $post]);
+        return view('posts.show', [
+            'post' => $post,
+            'title' => $post->title,
+            'description' => Seo::description($post->excerpt),
+            'image' => $post->getFirstMediaUrl('featured') ?: Setting::current()->defaultPlaceholderUrl(),
+        ]);
     }
 }

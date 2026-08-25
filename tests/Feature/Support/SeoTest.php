@@ -40,4 +40,12 @@ class SeoTest extends TestCase
 
         $this->assertLessThanOrEqual(10, mb_strlen($resultat));
     }
+
+    public function test_description_ne_laisse_pas_fuiter_le_contenu_d_un_script_injecte(): void
+    {
+        $resultat = Seo::description('<p>Texte important.</p><script>alert(1)</script>');
+
+        $this->assertStringNotContainsString('alert(1)', $resultat);
+        $this->assertStringContainsString('Texte important.', $resultat);
+    }
 }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\Setting;
+use App\Support\Seo;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -26,6 +28,11 @@ class ProjectController extends Controller
                 ->latest('published_at'),
         ]);
 
-        return view('projects.show', ['project' => $project]);
+        return view('projects.show', [
+            'project' => $project,
+            'title' => $project->title,
+            'description' => Seo::description($project->description),
+            'image' => $project->getFirstMediaUrl('featured') ?: Setting::current()->defaultPlaceholderUrl(),
+        ]);
     }
 }

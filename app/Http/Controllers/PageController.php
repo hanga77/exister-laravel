@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
 use App\Models\Page;
+use App\Models\Setting;
 use App\Models\TeamMember;
+use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,6 +25,9 @@ class PageController extends Controller
         return view('pages.about', [
             'page' => $page,
             'team' => $team,
+            'title' => $page->title,
+            'description' => Seo::description($page->body),
+            'image' => $page->getFirstMediaUrl('hero') ?: Setting::current()->defaultPlaceholderUrl(),
         ]);
     }
 
@@ -32,12 +37,17 @@ class PageController extends Controller
 
         return view('pages.privacy', [
             'page' => $page,
+            'title' => $page->title,
+            'description' => Seo::description($page->body),
         ]);
     }
 
     public function contactShow(): View
     {
-        return view('pages.contact');
+        return view('pages.contact', [
+            'title' => 'Contact',
+            'description' => "Contactez l'équipe Exister pour toute question sur nos projets, un don ou un partenariat.",
+        ]);
     }
 
     public function contactStore(Request $request): RedirectResponse
