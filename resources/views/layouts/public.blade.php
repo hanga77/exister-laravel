@@ -17,5 +17,6 @@
     </main>
 
     @include('partials.footer')
+    @include('partials.cookie-notice')
 </body>
 </html>
