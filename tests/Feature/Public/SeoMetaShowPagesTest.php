@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -40,6 +41,16 @@ class SeoMetaShowPagesTest extends TestCase
             ->assertOk()
             ->assertSee('<title>Distribution de vivres</title>', false)
             ->assertSee('content="Retour sur la distribution de vivres du mois.', false);
+    }
+
+    public function test_la_fiche_article_replie_sur_le_tagline_quand_l_extrait_et_le_corps_sont_vides(): void
+    {
+        Setting::current()->update(['tagline' => 'Notre mission en une phrase']);
+        $article = Post::factory()->create(['excerpt' => '', 'body' => '']);
+
+        $this->get('/actualites/'.$article->slug)
+            ->assertOk()
+            ->assertSee('<meta name="description" content="Notre mission en une phrase">', false);
     }
 
     public function test_la_fiche_evenement_a_un_titre_et_une_description_derives_du_contenu(): void

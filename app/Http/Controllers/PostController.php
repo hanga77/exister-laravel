@@ -29,7 +29,7 @@ class PostController extends Controller
         return view('posts.show', [
             'post' => $post,
             'title' => $post->title,
-            'description' => Seo::description($post->excerpt),
+            'description' => Seo::description($post->excerpt ?: $post->body),
             'image' => $post->getFirstMediaUrl('featured') ?: Setting::current()->defaultPlaceholderUrl(),
         ]);
     }

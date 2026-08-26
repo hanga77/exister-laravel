@@ -34,6 +34,29 @@ class SeoStaticPagesTest extends TestCase
             ->assertSee('<meta name="description" content="Notre mission en une phrase">', false);
     }
 
+    public function test_l_accueil_ne_laisse_pas_fuiter_un_script_injecte_dans_la_page_a_propos(): void
+    {
+        Page::create([
+            'slug' => 'a-propos',
+            'title' => 'À propos',
+            'body' => '<p>Texte important.</p><script>alert(1)</script>',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('alert(1)', false);
+    }
+
+    public function test_l_accueil_replie_sur_le_tagline_quand_la_page_a_propos_est_vide(): void
+    {
+        Setting::current()->update(['tagline' => 'Notre mission en une phrase']);
+        Page::create(['slug' => 'a-propos', 'title' => 'À propos', 'body' => null]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<meta name="description" content="Notre mission en une phrase">', false);
+    }
+
     public function test_la_liste_des_projets_a_un_titre_et_une_description(): void
     {
         $this->get('/projets')

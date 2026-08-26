@@ -12,6 +12,7 @@ use App\Models\Testimonial;
 use App\Support\OrganizationStats;
 use App\Support\Seo;
 use Illuminate\View\View;
+use Stevebauman\Purify\Facades\Purify;
 
 class HomeController extends Controller
 {
@@ -42,10 +43,16 @@ class HomeController extends Controller
             return '';
         }
 
-        if (preg_match('/<p[^>]*>(.*?)<\/p>/s', $html, $matches) === 1) {
+        // Purifie AVANT d'extraire le premier paragraphe : un strip_tags()
+        // direct sur du HTML non purifie retire les balises <script>/<style>
+        // mais laisse leur contenu texte (donc un <script>alert(1)</script>
+        // injecte survivrait en texte brut dans l'extrait).
+        $purified = Purify::clean($html);
+
+        if (preg_match('/<p[^>]*>(.*?)<\/p>/s', $purified, $matches) === 1) {
             return trim(strip_tags($matches[1]));
         }
 
-        return trim(strip_tags($html));
+        return trim(strip_tags($purified));
     }
 }

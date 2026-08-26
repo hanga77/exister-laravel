@@ -4,7 +4,11 @@
     @php
         $setting = \App\Models\Setting::current();
         $seoTitle = $title ?? $setting->site_name;
-        $seoDescription = $description ?? $setting->tagline ?? $setting->site_name;
+        // ($description ?? '') ?: ... traite aussi bien une description absente (null,
+        // route qui n'en fournit pas) qu'une description vide (champ source optionnel
+        // non rempli, ex: Post::excerpt) comme "pas de description" : ?? seul laisserait
+        // passer une chaine vide et casserait le repli sur le tagline du site.
+        $seoDescription = ($description ?? '') ?: ($setting->tagline ?: $setting->site_name);
         $seoImage = $image ?? ($setting->getFirstMediaUrl('logo') ?: asset('images/brand/fav.png'));
         $organizationSchema = array_filter([
             '@context' => 'https://schema.org',
@@ -30,7 +34,7 @@
     <meta name="twitter:title" content="{{ $seoTitle }}">
     <meta name="twitter:description" content="{{ $seoDescription }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
-    <link rel="icon" href="{{ \App\Models\Setting::current()->getFirstMediaUrl('favicon') ?: asset('images/brand/fav.png') }}">
+    <link rel="icon" href="{{ $setting->getFirstMediaUrl('favicon') ?: asset('images/brand/fav.png') }}">
     <script type="application/ld+json">{!! json_encode($organizationSchema, JSON_UNESCAPED_UNICODE) !!}</script>
     @stack('jsonld')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
