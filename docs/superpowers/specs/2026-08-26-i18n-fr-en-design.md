@@ -41,9 +41,15 @@ public function handle(Request $request, Closure $next): Response
 
     App::setLocale($locale);
 
+    if ($locale === 'en') {
+        URL::defaults(['locale' => 'en']);
+    }
+
     return $next($request);
 }
 ```
+
+L'appel à `URL::defaults()` est essentiel, pas cosmétique : c'est lui qui rend tous les liens internes du site (nav, boutons, cartes de projets, formulaires — chaque appel `route('xxx')` existant dans les 51 vues, jamais modifié individuellement) automatiquement conscients de la langue courante. Sans ça, `{locale?}` étant optionnel, chaque `route('projects.index')` généré sur une page anglaise omettrait silencieusement le paramètre `locale` et renverrait vers `/projets` (français) au lieu de `/en/projets` — un visiteur anglophone perdrait sa langue dès son premier clic. En liant `locale => 'en'` comme valeur par défaut pour la durée de la requête, chaque `route()` l'inclut automatiquement, sans qu'aucun des 31 appels de route existants dans les vues n'ait besoin d'être touché. Sur une page française, aucun défaut n'est lié (le paramètre reste simplement absent, comportement déjà correct aujourd'hui).
 
 Enregistré dans `bootstrap/app.php` via `$middleware->web(append: [SetLocale::class])`.
 
