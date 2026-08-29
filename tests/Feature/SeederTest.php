@@ -24,7 +24,7 @@ class SeederTest extends TestCase
 
         $this->assertSame(1, User::where('email', 'admin@exister-org.com')->count());
         $this->assertSame(UserRole::Admin, User::where('email', 'admin@exister-org.com')->first()->role);
-        $this->assertSame(4, Project::count());
+        $this->assertSame(8, Project::count());
         $this->assertSame(2, Center::count());
         $this->assertNotNull(Page::where('slug', 'accueil')->first());
         $this->assertNotNull(Page::where('slug', 'a-propos')->first());
@@ -51,12 +51,12 @@ class SeederTest extends TestCase
         );
     }
 
-    public function test_chaque_centre_seede_a_un_responsable(): void
+    public function test_chaque_centre_seede_a_un_effectif_de_pensionnaires(): void
     {
         $this->seed();
 
         Center::all()->each(
-            fn (Center $centre) => $this->assertNotNull($centre->manager_name)
+            fn (Center $centre) => $this->assertNotNull($centre->residents_count)
         );
     }
 
