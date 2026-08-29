@@ -18,5 +18,11 @@ class SettingSeeder extends Seeder
             'address' => 'Bastos, à 50m du PNUD, Yaoundé - Cameroun',
             'facebook_url' => 'https://facebook.com/61564198685725',
         ]);
+
+        if (! $setting->hasMedia('logo')) {
+            $setting->addMedia(__DIR__.'/images/logo.png')
+                ->preservingOriginal()
+                ->toMediaCollection('logo');
+        }
     }
 }
