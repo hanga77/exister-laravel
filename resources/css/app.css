@@ -17,3 +17,8 @@
     --color-brand-soft: #dce3f5;
     --color-brand-accent: #ffd600;
 }
+
+/* Prevent Alpine-controlled elements from flashing before init */
+[x-cloak] {
+    display: none !important;
+}
