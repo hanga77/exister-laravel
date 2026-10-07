@@ -16,28 +16,28 @@
         $stats = \App\Support\OrganizationStats::compute();
     @endphp
 
-    <div class="lg:flex lg:min-h-screen">
-        {{-- Panneau de marque : accroche + preuve d'impact réelle plutôt qu'un visuel décoratif --}}
-        <div class="relative flex flex-col justify-between overflow-hidden bg-brand-dark px-6 py-8 text-white lg:w-[42%] lg:px-12 lg:py-16">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+        {{-- Panneau de marque : compact sur mobile, plein écran à gauche sur desktop --}}
+        <div class="relative flex shrink-0 flex-col justify-between overflow-hidden bg-brand-dark px-4 py-5 text-white sm:px-6 sm:py-8 lg:w-[42%] lg:px-12 lg:py-16">
             <div
-                class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-primary/20 lg:h-96 lg:w-96"
+                class="pointer-events-none absolute -right-24 -top-24 h-48 w-48 rounded-full bg-brand-primary/20 sm:h-72 sm:w-72 lg:h-96 lg:w-96"
                 aria-hidden="true"
             ></div>
             <div
-                class="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-brand-accent/10"
+                class="pointer-events-none absolute -bottom-16 -left-16 hidden h-56 w-56 rounded-full bg-brand-accent/10 lg:block"
                 aria-hidden="true"
             ></div>
 
-            <a href="{{ route('home') }}" class="relative flex items-center gap-3">
-                <img src="{{ $logoUrl }}" alt="{{ $setting->site_name }}" class="h-9 w-auto brightness-0 invert">
-                <span class="text-lg font-semibold">{{ $setting->site_name }}</span>
+            <a href="{{ route('home') }}" class="relative flex items-center gap-2 sm:gap-3">
+                <img src="{{ $logoUrl }}" alt="{{ $setting->site_name }}" class="h-8 w-auto brightness-0 invert sm:h-9">
+                <span class="text-base font-semibold sm:text-lg">{{ $setting->site_name }}</span>
             </a>
 
-            <div class="relative mt-10 lg:mt-0">
-                <h1 class="text-2xl font-bold leading-tight tracking-tight lg:text-4xl">
+            <div class="relative mt-4 sm:mt-8 lg:mt-0">
+                <h1 class="text-xl font-bold leading-tight tracking-tight sm:text-2xl lg:text-4xl">
                     Rejoignez celles et ceux qui changent des vies.
                 </h1>
-                <p class="mt-3 max-w-sm text-sm text-white/70 lg:text-base">
+                <p class="mt-2 max-w-sm text-xs text-white/70 sm:mt-3 sm:text-sm lg:text-base">
                     Chaque compte créé, chaque don, chaque parrainage aide directement les orphelinats que nous accompagnons au quotidien.
                 </p>
             </div>
@@ -59,7 +59,7 @@
         </div>
 
         {{-- Panneau formulaire --}}
-        <div class="flex flex-1 items-center justify-center px-4 py-12 lg:px-12">
+        <div class="flex flex-1 items-start justify-center px-4 py-8 sm:items-center sm:px-6 sm:py-12 lg:px-12">
             <div class="w-full max-w-md">
                 {{ $slot }}
             </div>
