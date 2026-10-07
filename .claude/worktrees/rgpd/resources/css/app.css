@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '@fontsource/epilogue/400.css';
+@import '@fontsource/epilogue/500.css';
+@import '@fontsource/epilogue/600.css';
+@import '@fontsource/epilogue/700.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Epilogue', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-brand-primary: #4064c2;
+    --color-brand-dark: #032e42;
+    --color-brand-soft: #dce3f5;
+    --color-brand-accent: #ffd600;
+}
