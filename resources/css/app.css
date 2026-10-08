@@ -22,3 +22,12 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Évite les débordements horizontaux sur mobile (images, grilles, long textes) */
+html {
+    overflow-x: clip;
+}
+
+body {
+    overflow-x: clip;
+}
