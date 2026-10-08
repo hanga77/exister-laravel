@@ -25,7 +25,7 @@
 
             <div>
                 <span class="block text-sm font-medium text-brand-dark">Canal de paiement</span>
-                <div class="mt-2 grid grid-cols-2 gap-3">
+                <div class="mt-2 grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-2">
                     <label class="flex cursor-pointer items-center justify-center rounded-xl border border-brand-soft bg-white px-4 py-3 text-sm font-semibold text-brand-dark shadow-sm transition has-[:checked]:border-brand-primary has-[:checked]:bg-brand-primary/5 has-[:checked]:text-brand-primary">
                         <input type="radio" name="channel" value="mobile_money" checked class="sr-only">
                         Mobile Money
@@ -46,7 +46,7 @@
                         </button>
                     @endforeach
                 </div>
-                <div id="montants-paypal" class="mt-2 hidden flex-wrap gap-2">
+                <div id="montants-paypal" class="mt-2 hidden flex flex-wrap gap-2">
                     @foreach ([10, 20, 50] as $suggestion)
                         <button type="button" class="montant-suggere rounded-full border border-brand-primary px-4 py-1.5 text-sm font-medium text-brand-primary transition hover:bg-brand-primary hover:text-white" data-montant="{{ $suggestion }}">
                             {{ number_format($suggestion, 0, ',', ' ') }} €
@@ -61,7 +61,7 @@
 
             <div>
                 <span class="block text-sm font-medium text-brand-dark">Fréquence</span>
-                <div class="mt-2 grid grid-cols-2 gap-3">
+                <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <label class="flex cursor-pointer items-center justify-center rounded-xl border border-brand-soft bg-white px-4 py-3 text-sm font-semibold text-brand-dark shadow-sm transition has-[:checked]:border-brand-primary has-[:checked]:bg-brand-primary/5 has-[:checked]:text-brand-primary">
                         <input type="radio" name="frequency" value="once" checked class="sr-only">
                         Ponctuel
@@ -131,10 +131,9 @@
         function ajusterMontantSelonCanal() {
             var canalPaypal = document.querySelector('input[name="channel"]:checked').value === 'paypal';
 
+            // Toggle uniquement `hidden` : `flex flex-wrap` reste toujours présent
             montantsMobileMoney.classList.toggle('hidden', canalPaypal);
-            montantsMobileMoney.classList.toggle('flex', !canalPaypal);
             montantsPaypal.classList.toggle('hidden', !canalPaypal);
-            montantsPaypal.classList.toggle('flex', canalPaypal);
 
             if (canalPaypal) {
                 montantLabel.textContent = 'Montant (EUR)';

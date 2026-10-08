@@ -22,3 +22,24 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Contenu HTML CMS : éviter le débordement horizontal sur mobile */
+.prose img,
+.prose video,
+.prose iframe,
+.prose table {
+    max-width: 100%;
+    height: auto;
+}
+
+.prose table {
+    display: block;
+    overflow-x: auto;
+}
+
+/* Images et médias hors prose */
+img,
+video {
+    max-width: 100%;
+    height: auto;
+}

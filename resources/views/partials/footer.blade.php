@@ -2,8 +2,8 @@
     $setting = \App\Models\Setting::current();
 @endphp
 <footer class="bg-brand-dark text-white">
-    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
-        <div>
+    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-3">
+        <div class="sm:col-span-2 md:col-span-1">
             <p class="text-lg font-semibold">{{ $setting->site_name }}</p>
             @if ($setting->tagline)
                 <p class="mt-2 text-sm text-white/80">{{ $setting->tagline }}</p>
@@ -12,7 +12,7 @@
         <div class="text-sm text-white/80">
             <p class="font-semibold text-white">Contact</p>
             @if ($setting->contact_email)
-                <p class="mt-2">{{ $setting->contact_email }}</p>
+                <p class="mt-2 break-all">{{ $setting->contact_email }}</p>
             @endif
             @if ($setting->contact_phone)
                 <p>{{ $setting->contact_phone }}</p>
@@ -40,11 +40,11 @@
             @endif
             <form method="POST" action="{{ route('newsletter.store') }}" class="flex flex-col gap-2 sm:flex-row sm:items-start">
                 @csrf
-                <div class="flex-1">
+                <div class="min-w-0 flex-1">
                     <input type="email" name="email" placeholder="Votre email" class="w-full rounded-lg border-0 px-4 py-2 text-brand-dark">
                     @error('email', 'newsletter') <p class="mt-1 text-sm text-red-300">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" class="rounded-full bg-brand-primary px-6 py-2 font-semibold text-white hover:bg-white hover:text-brand-dark">
+                <button type="submit" class="w-full shrink-0 rounded-full bg-brand-primary px-6 py-2 font-semibold text-white hover:bg-white hover:text-brand-dark sm:w-auto">
                     S'inscrire à la newsletter
                 </button>
             </form>

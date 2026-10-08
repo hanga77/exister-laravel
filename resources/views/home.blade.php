@@ -17,26 +17,27 @@
                 </a>
             </div>
 
-            <dl class="mt-14 grid grid-cols-2 gap-x-4 gap-y-8 border-t border-white/10 pt-10 sm:grid-cols-3 md:grid-cols-5 md:gap-x-6">
+            {{-- Stats : 1 col mobile étroit, 2 cols, puis 3, puis 5 sur grand écran --}}
+            <dl class="mt-14 grid grid-cols-2 gap-x-4 gap-y-8 border-t border-white/10 pt-10 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
                 <div class="col-span-2 sm:col-span-1">
                     <dt class="text-xs uppercase tracking-wide text-white/50">Fonds collectés</dt>
-                    <dd class="mt-1 text-xl font-bold sm:text-2xl md:text-3xl">{{ number_format((float) $stats['funds_raised'], 0, ',', ' ') }} <span class="text-base font-semibold text-white/70 md:text-lg">XAF</span></dd>
+                    <dd class="mt-1 text-xl font-bold sm:text-2xl lg:text-3xl">{{ number_format((float) $stats['funds_raised'], 0, ',', ' ') }} <span class="text-base font-semibold text-white/70 lg:text-lg">XAF</span></dd>
                 </div>
                 <div>
                     <dt class="text-xs uppercase tracking-wide text-white/50">Projets en cours</dt>
-                    <dd class="mt-1 text-xl font-bold sm:text-2xl md:text-3xl">{{ $stats['ongoing_projects'] }}</dd>
+                    <dd class="mt-1 text-xl font-bold sm:text-2xl lg:text-3xl">{{ $stats['ongoing_projects'] }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs uppercase tracking-wide text-white/50">Orphelinats accompagnés</dt>
-                    <dd class="mt-1 text-xl font-bold sm:text-2xl md:text-3xl">{{ $stats['centers'] }}</dd>
+                    <dd class="mt-1 text-xl font-bold sm:text-2xl lg:text-3xl">{{ $stats['centers'] }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs uppercase tracking-wide text-white/50">Résidents accompagnés</dt>
-                    <dd class="mt-1 text-xl font-bold sm:text-2xl md:text-3xl">{{ $stats['residents'] }}</dd>
+                    <dd class="mt-1 text-xl font-bold sm:text-2xl lg:text-3xl">{{ $stats['residents'] }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs uppercase tracking-wide text-white/50">Bénévoles actifs</dt>
-                    <dd class="mt-1 text-xl font-bold sm:text-2xl md:text-3xl">{{ $stats['approved_volunteers'] }}</dd>
+                    <dd class="mt-1 text-xl font-bold sm:text-2xl lg:text-3xl">{{ $stats['approved_volunteers'] }}</dd>
                 </div>
             </dl>
         </div>

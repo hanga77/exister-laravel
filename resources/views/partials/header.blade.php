@@ -7,10 +7,10 @@
     x-data="{ open: false }"
     @keydown.escape.window="open = false"
 >
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:py-4">
         <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2 sm:gap-3">
-            <img src="{{ $logoUrl }}" alt="{{ $setting->site_name }}" class="h-9 w-auto shrink-0 sm:h-10">
-            <span class="truncate text-base font-semibold text-brand-dark sm:text-lg">{{ $setting->site_name }}</span>
+            <img src="{{ $logoUrl }}" alt="{{ $setting->site_name }}" class="h-8 w-auto shrink-0 sm:h-10">
+            <span class="truncate text-sm font-semibold text-brand-dark sm:text-lg">{{ $setting->site_name }}</span>
         </a>
 
         {{-- Desktop nav --}}
@@ -31,10 +31,10 @@
             @endauth
         </nav>
 
-        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <a
                 href="{{ route('donate.show') }}"
-                class="rounded-full bg-brand-primary px-3 py-2 text-xs font-semibold text-white hover:bg-brand-dark sm:px-5 sm:text-sm"
+                class="rounded-full bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark sm:px-5 sm:py-2 sm:text-sm"
             >
                 Faire un don
             </a>
