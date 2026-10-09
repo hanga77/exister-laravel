@@ -27,16 +27,26 @@ class RendrePublicsLesMedias extends Command
         $prive = Storage::disk('local');
         $public = Storage::disk('public');
         $deplaces = 0;
+        $echecs = 0;
 
-        Media::where('disk', 'local')->whereIn('collection_name', self::COLLECTIONS_PUBLIQUES)->each(function (Media $media) use ($prive, $public, &$deplaces) {
+        Media::where('disk', 'local')->whereIn('collection_name', self::COLLECTIONS_PUBLIQUES)->each(function (Media $media) use ($prive, $public, &$deplaces, &$echecs) {
             $dossier = dirname($media->getPathRelativeToRoot());
 
-            foreach ($prive->allFiles($dossier) as $fichier) {
-                $public->writeStream($fichier, $prive->readStream($fichier));
-                $prive->delete($fichier);
-            }
+            // Un dossier créé par le serveur web peut être illisible depuis le terminal
+            // cPanel : on le signale et on continue avec les autres fichiers.
+            try {
+                foreach ($prive->allFiles($dossier) as $fichier) {
+                    $public->writeStream($fichier, $prive->readStream($fichier));
+                    $prive->delete($fichier);
+                }
 
-            $prive->deleteDirectory($dossier);
+                $prive->deleteDirectory($dossier);
+            } catch (\Throwable) {
+                $echecs++;
+                $this->warn("  ! {$media->file_name} : dossier illisible, renvoyez ce fichier depuis le panel.");
+
+                return;
+            }
 
             $media->disk = 'public';
             if ($media->conversions_disk === 'local') {
@@ -49,6 +59,10 @@ class RendrePublicsLesMedias extends Command
         });
 
         $this->info("{$deplaces} fichier(s) déplacé(s) vers le disque public.");
+
+        if ($echecs > 0) {
+            $this->warn("{$echecs} fichier(s) non déplacé(s) : renvoyez-les depuis le panel.");
+        }
 
         return self::SUCCESS;
     }
