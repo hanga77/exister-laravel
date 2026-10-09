@@ -130,6 +130,7 @@ Les erreurs du site (dont les échecs de paiement, avec leur cause) sont écrite
 | Dons Mobile Money impossibles | `CAMPAY_BASE_URL` incorrect ou identifiants refusés | `artisan paiements:diagnostic` |
 | Dons PayPal impossibles | `PAYPAL_CLIENT_SECRET` vide ou application sandbox | `artisan paiements:diagnostic` |
 | L'admin ne peut pas se connecter | Mot de passe différent de `ADMIN_SEED_PASSWORD` (le seeder ne l'écrase jamais) | `artisan admin:diagnostic`, puis `artisan admin:mot-de-passe` |
+| Pages qui ne chargent pas ou mettent 30 s, par moments | Lenteur ou coupure de l'hébergement (constaté le 9 octobre vers 16 h) : même `robots.txt`, qu'Apache sert sans Laravel, ralentit | Si `https://exister-org.com/robots.txt` est lent aussi, ce n'est pas le site : contacter le support Camoo avec l'heure |
 | `php` en SSH : erreurs `GLIBC` | Binaire PHP du shell SSH incompatible | Lancer `artisan` dans CSHIELD |
 
 ## Retour arrière
