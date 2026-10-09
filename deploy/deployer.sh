@@ -19,10 +19,19 @@ rsync -avz app config database resources routes "$SERVEUR:~/exister/"
 
 echo "3/3 Envoi des fichiers compilés vers ~/public_html/build…"
 rsync -avz --delete public/build/ "$SERVEUR:~/public_html/build/"
+# Copie aussi dans ~/exister/public/build : si PUBLIC_PATH manque dans le .env du serveur,
+# Laravel lit ce manifest-là et la page référencerait d'anciens fichiers CSS/JS.
+rsync -avz --delete public/build/ "$SERVEUR:~/exister/public/build/"
 
 cat <<'FIN'
 
-Envoi terminé. Dans le terminal cPanel, lancez une commande à la fois :
+Envoi terminé.
+
+Une seule fois : le .env du serveur doit contenir
+  PUBLIC_PATH=/home/existe5396/public_html
+(sinon Laravel cherche les fichiers publics dans ~/exister/public).
+
+Dans le terminal cPanel, lancez une commande à la fois :
 
   cd /home/existe5396/exister
   artisan migrate --force
