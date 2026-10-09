@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -29,8 +31,8 @@ class CamPayGateway
     {
         $token = $this->fetchToken();
 
-        $response = Http::withToken($token, 'Token')
-            ->post("{$this->baseUrl}/api/get_payment_link/", $data);
+        $response = $this->envoyer(fn () => Http::withToken($token, 'Token')
+            ->post("{$this->baseUrl}/api/get_payment_link/", $data));
 
         if (! $response->successful() || ! $response->json('link')) {
             throw new RuntimeException('CamPay getPaymentLink a échoué: '.$response->body());
@@ -46,8 +48,8 @@ class CamPayGateway
     {
         $token = $this->fetchToken();
 
-        $response = Http::withToken($token, 'Token')
-            ->get("{$this->baseUrl}/api/transaction/{$reference}/");
+        $response = $this->envoyer(fn () => Http::withToken($token, 'Token')
+            ->get("{$this->baseUrl}/api/transaction/{$reference}/"));
 
         if (! $response->successful()) {
             throw new RuntimeException('CamPay getTransactionStatus a échoué: '.$response->body());
@@ -64,15 +66,29 @@ class CamPayGateway
 
     private function fetchToken(): string
     {
-        $response = Http::post("{$this->baseUrl}/api/token/", [
+        $response = $this->envoyer(fn () => Http::post("{$this->baseUrl}/api/token/", [
             'username' => $this->username,
             'password' => $this->password,
-        ]);
+        ]));
 
         if (! $response->successful() || ! $response->json('token')) {
             throw new RuntimeException('CamPay authentification échouée: '.$response->body());
         }
 
         return (string) $response->json('token');
+    }
+
+    /**
+     * Une adresse injoignable (DNS, coupure réseau) lève ConnectionException, qui n'est pas
+     * une RuntimeException : sans conversion, le donateur obtiendrait une page d'erreur 500
+     * au lieu du message « service momentanément indisponible ».
+     */
+    private function envoyer(callable $requete): Response
+    {
+        try {
+            return $requete();
+        } catch (ConnectionException $e) {
+            throw new RuntimeException('CamPay injoignable ('.$this->baseUrl.') : '.$e->getMessage(), 0, $e);
+        }
     }
 }

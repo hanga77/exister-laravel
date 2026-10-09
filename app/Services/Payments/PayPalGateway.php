@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -32,7 +34,7 @@ class PayPalGateway
     {
         $token = $this->fetchAccessToken();
 
-        $response = Http::withToken($token)->post("{$this->baseUrl}/v2/checkout/orders", [
+        $response = $this->envoyer(fn () => Http::withToken($token)->post("{$this->baseUrl}/v2/checkout/orders", [
             'intent' => 'CAPTURE',
             'purchase_units' => [[
                 'reference_id' => $data['reference'],
@@ -45,7 +47,7 @@ class PayPalGateway
                 'return_url' => $data['return_url'],
                 'cancel_url' => $data['cancel_url'],
             ],
-        ]);
+        ]));
 
         if (! $response->successful()) {
             throw new RuntimeException('PayPal createOrder a échoué: '.$response->body());
@@ -67,7 +69,7 @@ class PayPalGateway
     {
         $token = $this->fetchAccessToken();
 
-        $response = Http::withToken($token)->post("{$this->baseUrl}/v2/checkout/orders/{$orderId}/capture");
+        $response = $this->envoyer(fn () => Http::withToken($token)->post("{$this->baseUrl}/v2/checkout/orders/{$orderId}/capture"));
 
         if (! $response->successful()) {
             throw new RuntimeException('PayPal captureOrder a échoué: '.$response->body());
@@ -83,7 +85,7 @@ class PayPalGateway
     {
         $token = $this->fetchAccessToken();
 
-        $response = Http::withToken($token)->post("{$this->baseUrl}/v1/notifications/verify-webhook-signature", [
+        $response = $this->envoyer(fn () => Http::withToken($token)->post("{$this->baseUrl}/v1/notifications/verify-webhook-signature", [
             'auth_algo' => $headers['paypal-auth-algo'] ?? '',
             'cert_url' => $headers['paypal-cert-url'] ?? '',
             'transmission_id' => $headers['paypal-transmission-id'] ?? '',
@@ -91,7 +93,7 @@ class PayPalGateway
             'transmission_time' => $headers['paypal-transmission-time'] ?? '',
             'webhook_id' => $this->webhookId,
             'webhook_event' => json_decode($rawBody, true),
-        ]);
+        ]));
 
         return $response->successful() && $response->json('verification_status') === 'SUCCESS';
     }
@@ -104,14 +106,28 @@ class PayPalGateway
 
     private function fetchAccessToken(): string
     {
-        $response = Http::asForm()
+        $response = $this->envoyer(fn () => Http::asForm()
             ->withBasicAuth($this->clientId, $this->clientSecret)
-            ->post("{$this->baseUrl}/v1/oauth2/token", ['grant_type' => 'client_credentials']);
+            ->post("{$this->baseUrl}/v1/oauth2/token", ['grant_type' => 'client_credentials']));
 
         if (! $response->successful() || ! $response->json('access_token')) {
             throw new RuntimeException('PayPal authentification échouée: '.$response->body());
         }
 
         return (string) $response->json('access_token');
+    }
+
+    /**
+     * Une adresse injoignable (DNS, coupure réseau) lève ConnectionException, qui n'est pas
+     * une RuntimeException : sans conversion, le donateur obtiendrait une page d'erreur 500
+     * au lieu du message « service momentanément indisponible ».
+     */
+    private function envoyer(callable $requete): Response
+    {
+        try {
+            return $requete();
+        } catch (ConnectionException $e) {
+            throw new RuntimeException('PayPal injoignable ('.$this->baseUrl.') : '.$e->getMessage(), 0, $e);
+        }
     }
 }

@@ -151,6 +151,23 @@ class DonationTest extends TestCase
         $this->assertDatabaseCount('donation_pledges', 0);
     }
 
+    public function test_une_adresse_campay_injoignable_affiche_un_message_sans_page_d_erreur(): void
+    {
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('Could not resolve host: api.campay.net'));
+
+        $response = $this->post('/faire-un-don', [
+            'donor_name' => 'Marie Curie',
+            'donor_email' => 'marie@example.com',
+            'donor_phone' => '+237600000000',
+            'amount' => 5000,
+            'channel' => DonationChannel::MobileMoney->value,
+            'frequency' => 'once',
+        ]);
+
+        $response->assertRedirect()->assertSessionHasErrors('amount');
+        $this->assertDatabaseHas('donations', ['donor_name' => 'Marie Curie', 'status' => DonationStatus::Failed->value]);
+    }
+
     public function test_un_echec_paypal_marque_le_don_echoue_sans_planter(): void
     {
         Http::fake([

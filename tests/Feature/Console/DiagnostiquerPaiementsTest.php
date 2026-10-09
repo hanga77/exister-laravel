@@ -56,4 +56,15 @@ class DiagnostiquerPaiementsTest extends TestCase
 
         $this->artisan('paiements:diagnostic')->expectsOutputToContain('Adresse de test')->assertSuccessful();
     }
+
+    public function test_une_adresse_injoignable_est_signalee_sans_planter(): void
+    {
+        $this->configurer();
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('Could not resolve host: api.campay.net'));
+
+        $this->artisan('paiements:diagnostic')
+            ->expectsOutputToContain('CamPay injoignable')
+            ->expectsOutputToContain('PayPal injoignable')
+            ->assertFailed();
+    }
 }
