@@ -16,4 +16,18 @@ return [
 
     'admin_seed_password' => env('ADMIN_SEED_PASSWORD', 'ChangezMoi!2026'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Dossier public (hébergement cPanel)
+    |--------------------------------------------------------------------------
+    |
+    | En production, le site est servi depuis ~/public_html alors que le code
+    | vit dans ~/exister. index.php le déclare pour le web, mais artisan
+    | (storage:link, filament:assets) l'ignorerait sans ce réglage.
+    | Exemple : PUBLIC_PATH=/home/existe5396/public_html
+    |
+    */
+
+    'public_path' => env('PUBLIC_PATH'),
+
 ];

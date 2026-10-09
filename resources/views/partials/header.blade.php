@@ -14,7 +14,7 @@
         </a>
 
         {{-- Desktop nav --}}
-        <nav class="hidden items-center gap-4 text-sm font-medium text-brand-dark lg:flex xl:gap-6">
+        <nav class="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-brand-dark xl:flex">
             <a href="{{ route('home') }}" class="hover:text-brand-primary">Accueil</a>
             <a href="{{ route('projects.index') }}" class="hover:text-brand-primary">Projets</a>
             <a href="{{ route('posts.index') }}" class="hover:text-brand-primary">Actualités</a>
@@ -24,10 +24,24 @@
             <a href="{{ route('about') }}" class="hover:text-brand-primary">À propos</a>
             <a href="{{ route('contact.show') }}" class="hover:text-brand-primary">Contact</a>
             @auth
-                @if (auth()->user()->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')))
-                    <a href="{{ url('/admin') }}" class="hover:text-brand-primary">Administration</a>
-                @endif
-                <a href="{{ route('dashboard') }}" class="hover:text-brand-primary">Mon compte</a>
+                <div class="relative" x-data="{ compte: false }" @click.outside="compte = false" @keydown.escape="compte = false">
+                    <button type="button" class="inline-flex items-center gap-1 hover:text-brand-primary" @click="compte = !compte" :aria-expanded="compte" aria-haspopup="true">
+                        Mon compte
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="compte" x-cloak x-transition class="absolute right-0 mt-3 w-48 rounded-xl bg-white py-2 shadow-lg ring-1 ring-brand-soft">
+                        @if (auth()->user()->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')))
+                            <a href="{{ url('/admin') }}" class="block px-4 py-2 hover:bg-brand-soft hover:text-brand-primary">Administration</a>
+                        @endif
+                        <a href="{{ route('dashboard') }}" class="block px-4 py-2 hover:bg-brand-soft hover:text-brand-primary">Mon espace membre</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full px-4 py-2 text-left hover:bg-brand-soft hover:text-brand-primary">Déconnexion</button>
+                        </form>
+                    </div>
+                </div>
             @else
                 <a href="{{ route('login') }}" class="hover:text-brand-primary">Connexion</a>
                 <a href="{{ route('register') }}" class="hover:text-brand-primary">{{ "S'inscrire" }}</a>
@@ -45,7 +59,7 @@
             {{-- Mobile / tablet menu button --}}
             <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-lg p-2 text-brand-dark hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary lg:hidden"
+                class="inline-flex items-center justify-center rounded-lg p-2 text-brand-dark hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary xl:hidden"
                 @click="open = !open"
                 :aria-expanded="open"
                 aria-controls="mobile-menu"
@@ -72,7 +86,7 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 -translate-y-1"
-        class="border-t border-brand-soft bg-white lg:hidden"
+        class="border-t border-brand-soft bg-white xl:hidden"
         @click.outside="open = false"
     >
         <nav class="mx-auto flex max-w-6xl flex-col gap-0.5 px-3 py-3 text-sm font-medium text-brand-dark sm:px-4">
@@ -90,6 +104,10 @@
                     <a href="{{ url('/admin') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary">Administration</a>
                 @endif
                 <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary" @click="open = false">Mon compte</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left hover:bg-brand-soft hover:text-brand-primary">Déconnexion</button>
+                </form>
             @else
                 <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary" @click="open = false">Connexion</a>
                 <a href="{{ route('register') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary" @click="open = false">{{ "S'inscrire" }}</a>

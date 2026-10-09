@@ -11,7 +11,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if ($dossierPublic = config('exister.public_path')) {
+            $this->app->usePublicPath($dossierPublic);
+        }
     }
 
     /**

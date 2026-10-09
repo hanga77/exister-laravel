@@ -105,6 +105,25 @@ class AuthenticationTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Administration');
     }
 
+    public function test_le_menu_propose_la_deconnexion_aux_membres_connectes(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/')
+            ->assertSee('Déconnexion')
+            ->assertSee('action="'.route('logout').'"', false);
+    }
+
+    public function test_un_visiteur_ne_voit_pas_la_deconnexion(): void
+    {
+        $this->get('/')->assertDontSee('Déconnexion');
+    }
+
+    public function test_un_membre_peut_se_deconnecter(): void
+    {
+        $this->actingAs(User::factory()->create())->post(route('logout'))->assertRedirect('/');
+
+        $this->assertGuest();
+    }
+
     public function test_la_route_confirm_password_n_existe_plus(): void
     {
         $this->assertFalse(Route::has('password.confirm'));

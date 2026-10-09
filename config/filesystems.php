@@ -74,7 +74,8 @@ return [
     */
 
     'links' => [
-        public_path('storage') => storage_path('app/public'),
+        // PUBLIC_PATH (voir config/exister.php) : sur cPanel le lien doit être créé dans public_html.
+        (env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/').'/storage' : public_path('storage')) => storage_path('app/public'),
     ],
 
 ];
