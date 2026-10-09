@@ -80,6 +80,31 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect('/mon-compte');
     }
 
+    public function test_un_admin_qui_se_connecte_par_le_site_arrive_sur_le_panel(): void
+    {
+        $admin = User::factory()->admin()->create(['password' => bcrypt('mot-de-passe-solide')]);
+
+        $this->post('/connexion', ['email' => $admin->email, 'password' => 'mot-de-passe-solide'])
+            ->assertRedirect('/admin');
+
+        $this->assertAuthenticatedAs($admin);
+        $this->get('/admin')->assertOk();
+    }
+
+    public function test_un_editeur_qui_se_connecte_par_le_site_arrive_sur_le_panel(): void
+    {
+        $editeur = User::factory()->editor()->create(['password' => bcrypt('mot-de-passe-solide')]);
+
+        $this->post('/connexion', ['email' => $editeur->email, 'password' => 'mot-de-passe-solide'])
+            ->assertRedirect('/admin');
+    }
+
+    public function test_le_menu_affiche_le_lien_administration_aux_seuls_admins(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())->get('/')->assertSee('Administration');
+        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Administration');
+    }
+
     public function test_la_route_confirm_password_n_existe_plus(): void
     {
         $this->assertFalse(Route::has('password.confirm'));

@@ -24,6 +24,9 @@
             <a href="{{ route('about') }}" class="hover:text-brand-primary">À propos</a>
             <a href="{{ route('contact.show') }}" class="hover:text-brand-primary">Contact</a>
             @auth
+                @if (auth()->user()->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')))
+                    <a href="{{ url('/admin') }}" class="hover:text-brand-primary">Administration</a>
+                @endif
                 <a href="{{ route('dashboard') }}" class="hover:text-brand-primary">Mon compte</a>
             @else
                 <a href="{{ route('login') }}" class="hover:text-brand-primary">Connexion</a>
@@ -83,6 +86,9 @@
             <a href="{{ route('contact.show') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary" @click="open = false">Contact</a>
             <div class="my-1 border-t border-brand-soft"></div>
             @auth
+                @if (auth()->user()->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')))
+                    <a href="{{ url('/admin') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary">Administration</a>
+                @endif
                 <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary" @click="open = false">Mon compte</a>
             @else
                 <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand-primary" @click="open = false">Connexion</a>
