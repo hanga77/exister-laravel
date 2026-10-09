@@ -138,6 +138,17 @@ class AuthenticationTest extends TestCase
             ->assertSessionHasErrors(['email' => 'Le champ email est obligatoire.']);
     }
 
+    /** @dataProvider pagesDeConnexion */
+    public function test_les_pages_de_connexion_ont_un_lien_retour_au_site(string $url): void
+    {
+        $this->get($url)->assertOk()->assertSee('Retour au site')->assertSee('href="'.route('home').'"', false);
+    }
+
+    public static function pagesDeConnexion(): array
+    {
+        return [['/connexion'], ['/inscription'], ['/mot-de-passe-oublie'], ['/admin/login']];
+    }
+
     public function test_la_route_confirm_password_n_existe_plus(): void
     {
         $this->assertFalse(Route::has('password.confirm'));

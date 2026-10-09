@@ -11,6 +11,8 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\HtmlString;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -32,6 +34,12 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/brand/logo4.png'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('images/brand/fav.png'))
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): HtmlString => new HtmlString(
+                    '<a href="'.e(route('home')).'" class="fi-link text-sm" style="display:block;text-align:center;margin-top:1rem">← Retour au site</a>'
+                ),
+            )
             ->colors([
                 'primary' => Color::hex('#4064c2'),
             ])
