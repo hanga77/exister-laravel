@@ -33,6 +33,7 @@ Route::get('/galerie', [GalleryController::class, 'index'])->name('gallery.index
 Route::get('/a-propos', [PageController::class, 'about'])->name('about');
 Route::get('/confidentialite', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/rapports', [ReportController::class, 'index'])->name('reports.index');
+Route::get('/rapports/{report:slug}', [ReportController::class, 'show'])->name('reports.show');
 Route::get('/rapport-activites', [PageController::class, 'activityReport'])->name('activity-report');
 Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
 Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.store');

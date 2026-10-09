@@ -6,6 +6,7 @@ use App\Models\Center;
 use App\Models\Event;
 use App\Models\Post;
 use App\Models\Project;
+use App\Models\Report;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -34,6 +35,10 @@ class SitemapController extends Controller
 
         foreach (Project::published()->get() as $project) {
             $urls->push(['loc' => route('projects.show', $project), 'lastmod' => $project->updated_at]);
+        }
+
+        foreach (Report::readable()->get() as $report) {
+            $urls->push(['loc' => route('reports.show', $report), 'lastmod' => $report->updated_at]);
         }
 
         foreach (Post::published()->get() as $post) {

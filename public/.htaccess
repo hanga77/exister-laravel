@@ -1,3 +1,9 @@
+# Le worker de la liseuse PDF (pdf.js) est un module .mjs : sans ce type, Apache peut
+# le servir en application/octet-stream et le navigateur refuse de le charger.
+<IfModule mod_mime.c>
+    AddType text/javascript .mjs
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

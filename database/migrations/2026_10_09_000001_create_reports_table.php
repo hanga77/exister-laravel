@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
             $table->string('title');
+            $table->string('slug')->unique();
             $table->string('period')->nullable();
             $table->text('summary')->nullable();
             $table->boolean('is_published')->default(false);

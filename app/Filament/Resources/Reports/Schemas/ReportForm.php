@@ -3,20 +3,16 @@
 namespace App\Filament\Resources\Reports\Schemas;
 
 use App\Models\Report;
-use Closure;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Illuminate\Http\UploadedFile;
 
 class ReportForm
 {
     public static function configure(Schema $schema): Schema
     {
-        $extensions = implode(', ', Report::EXTENSIONS);
-
         return $schema
             ->components([
                 TextInput::make('title')
@@ -32,22 +28,13 @@ class ReportForm
                     ->rows(3)
                     ->columnSpanFull(),
                 SpatieMediaLibraryFileUpload::make('document')
-                    ->label('Fichier')
+                    ->label('Fichier PDF')
                     ->collection('document')
                     ->required()
-                    ->downloadable()
                     ->preserveFilenames()
+                    ->acceptedFileTypes(['application/pdf'])
                     ->maxSize(Report::MAX_SIZE_KB)
-                    // Validation par extension (voir Report::EXTENSIONS) plutôt que par type MIME.
-                    ->rules([
-                        fn (): Closure => function (string $attribute, mixed $value, Closure $fail) {
-                            if ($value instanceof UploadedFile
-                                && ! in_array(strtolower($value->getClientOriginalExtension()), Report::EXTENSIONS, true)) {
-                                $fail('Format non accepté.');
-                            }
-                        },
-                    ])
-                    ->helperText("Formats acceptés : {$extensions}. 20 Mo maximum.")
+                    ->helperText('PDF uniquement, 20 Mo maximum. Les visiteurs le lisent sur le site. Pour un PowerPoint ou un Word : Fichier → Enregistrer sous → PDF.')
                     ->columnSpanFull(),
                 Toggle::make('is_published')
                     ->label('Publié')
