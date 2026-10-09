@@ -12,6 +12,7 @@ use App\Services\Payments\CamPayGateway;
 use App\Services\Payments\PayPalGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -90,7 +91,8 @@ class DonationController extends Controller
                     'return_url' => route('donate.return'),
                     'cancel_url' => route('donate.return'),
                 ]);
-            } catch (\RuntimeException) {
+            } catch (\RuntimeException $e) {
+                Log::error('Don PayPal impossible à créer', ['reference' => $reference, 'erreur' => $e->getMessage()]);
                 $donation->update(['status' => DonationStatus::Failed]);
 
                 return back()->withInput()->withErrors([
@@ -119,7 +121,8 @@ class DonationController extends Controller
                 'email' => $data['donor_email'],
                 'payment_options' => 'MOMO,OM',
             ]);
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $e) {
+            Log::error('Don CamPay impossible à créer', ['reference' => $reference, 'erreur' => $e->getMessage()]);
             $donation->update(['status' => DonationStatus::Failed]);
             $pledge?->update(['status' => DonationPledgeStatus::Cancelled]);
 

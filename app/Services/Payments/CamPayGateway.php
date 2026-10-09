@@ -56,6 +56,12 @@ class CamPayGateway
         return (string) $response->json('status');
     }
 
+    /** Vérifie seulement que les identifiants sont acceptés (aucun paiement créé). */
+    public function verifierAuthentification(): void
+    {
+        $this->fetchToken();
+    }
+
     private function fetchToken(): string
     {
         $response = Http::post("{$this->baseUrl}/api/token/", [

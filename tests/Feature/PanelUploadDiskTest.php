@@ -52,4 +52,16 @@ class PanelUploadDiskTest extends TestCase
 
         $this->artisan('media:rendre-publics')->expectsOutputToContain('0 fichier(s) déplacé(s)')->assertSuccessful();
     }
+
+    public function test_la_commande_ne_rend_pas_public_un_fichier_d_une_collection_non_prevue(): void
+    {
+        Storage::fake('local');
+        $rapport = Report::factory()->create();
+        $media = $rapport->addMedia($this->pdf())->toMediaCollection('document', 'local');
+        $media->update(['collection_name' => 'piece-justificative']);
+
+        $this->artisan('media:rendre-publics')->expectsOutputToContain('0 fichier(s) déplacé(s)')->assertSuccessful();
+
+        $this->assertSame('local', $media->fresh()->disk);
+    }
 }

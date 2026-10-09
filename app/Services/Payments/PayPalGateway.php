@@ -96,6 +96,12 @@ class PayPalGateway
         return $response->successful() && $response->json('verification_status') === 'SUCCESS';
     }
 
+    /** Vérifie seulement que les identifiants sont acceptés (aucun paiement créé). */
+    public function verifierAuthentification(): void
+    {
+        $this->fetchAccessToken();
+    }
+
     private function fetchAccessToken(): string
     {
         $response = Http::asForm()
