@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             SettingSeeder::class,
             CenterSeeder::class,
+            GallerySeeder::class,
             ProjectSeeder::class,
             PageSeeder::class,
             TeamMemberSeeder::class,

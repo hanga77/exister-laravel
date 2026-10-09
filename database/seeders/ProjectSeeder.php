@@ -11,7 +11,8 @@ class ProjectSeeder extends Seeder
 {
     public function run(): void
     {
-        $centreIds = Center::query()->pluck('id');
+        // Projets menés dans les deux centres accompagnés, pas dans tous les centres connus.
+        $centreIds = Center::whereIn('name', ['Acenamm', 'Le Bon Berger'])->pluck('id');
         $acenammId = Center::where('name', 'Acenamm')->value('id');
         $bonBergerId = Center::where('name', 'Le Bon Berger')->value('id');
 

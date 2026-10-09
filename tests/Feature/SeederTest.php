@@ -25,7 +25,7 @@ class SeederTest extends TestCase
         $this->assertSame(1, User::where('email', 'admin@exister-org.com')->count());
         $this->assertSame(UserRole::Admin, User::where('email', 'admin@exister-org.com')->first()->role);
         $this->assertSame(8, Project::count());
-        $this->assertSame(2, Center::count());
+        $this->assertSame(4, Center::count());
         $this->assertNotNull(Page::where('slug', 'accueil')->first());
         $this->assertNotNull(Page::where('slug', 'a-propos')->first());
         $this->assertSame(8, TeamMember::count());
@@ -51,13 +51,34 @@ class SeederTest extends TestCase
         );
     }
 
-    public function test_chaque_centre_seede_a_un_effectif_de_pensionnaires(): void
+    public function test_chaque_centre_accompagne_a_un_effectif_de_pensionnaires(): void
     {
         $this->seed();
 
-        Center::all()->each(
+        // Les deux centres visités (Foyer École, ALFA) n'ont pas encore d'effectif connu.
+        Center::whereIn('name', ['Acenamm', 'Le Bon Berger'])->get()->each(
             fn (Center $centre) => $this->assertNotNull($centre->residents_count)
         );
+    }
+
+    public function test_les_projets_ne_sont_rattaches_qu_aux_centres_accompagnes(): void
+    {
+        $this->seed();
+
+        $centresDesProjets = Project::with('centers')->get()->flatMap->centers->pluck('name')->unique()->sort()->values()->all();
+
+        $this->assertSame(['Acenamm', 'Le Bon Berger'], $centresDesProjets);
+    }
+
+    public function test_la_galerie_reprend_les_photos_de_l_ancien_site_sans_doublon(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $this->assertSame(3, Center::where('name', 'Acenamm')->first()->getMedia('gallery')->count());
+        $this->assertSame(10, Center::where('name', 'Le Bon Berger')->first()->getMedia('gallery')->count());
+        $this->assertSame(2, Center::where('name', 'like', 'Foyer École%')->first()->getMedia('gallery')->count());
+        $this->assertSame(1, Center::where('name', 'like', 'ALFA%')->first()->getMedia('gallery')->count());
     }
 
     public function test_reseeder_ne_reinitialise_pas_le_mot_de_passe_admin_deja_change(): void
