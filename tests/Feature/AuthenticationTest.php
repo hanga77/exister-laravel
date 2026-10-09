@@ -124,6 +124,20 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_un_mauvais_mot_de_passe_affiche_un_message_en_francais(): void
+    {
+        $user = User::factory()->create(['password' => bcrypt('mot-de-passe-solide')]);
+
+        $this->post('/connexion', ['email' => $user->email, 'password' => 'mauvais'])
+            ->assertSessionHasErrors(['email' => 'Ces identifiants ne correspondent à aucun compte.']);
+    }
+
+    public function test_un_champ_manquant_affiche_un_message_en_francais(): void
+    {
+        $this->post('/connexion', ['email' => '', 'password' => ''])
+            ->assertSessionHasErrors(['email' => 'Le champ email est obligatoire.']);
+    }
+
     public function test_la_route_confirm_password_n_existe_plus(): void
     {
         $this->assertFalse(Route::has('password.confirm'));

@@ -15,7 +15,7 @@ npm run build
 
 echo "2/3 Envoi du code vers ~/exister…"
 # Pas de --delete ici : il effacerait sur le serveur des fichiers propres à la production.
-rsync -avz app config database resources routes "$SERVEUR:~/exister/"
+rsync -avz app config database lang resources routes "$SERVEUR:~/exister/"
 
 echo "3/3 Envoi des fichiers compilés vers ~/public_html/build…"
 rsync -avz --delete public/build/ "$SERVEUR:~/public_html/build/"
