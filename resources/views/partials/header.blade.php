@@ -10,11 +10,11 @@
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4">
         <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2 sm:gap-3">
             <img src="{{ $logoUrl }}" alt="{{ $setting->site_name }}" class="h-8 w-auto shrink-0 sm:h-9 md:h-10">
-            <span class="truncate text-sm font-semibold text-brand-dark sm:text-base md:text-lg">{{ $setting->site_name }}</span>
+            <span class="truncate text-sm font-semibold text-brand-dark sm:text-base md:text-lg lg:hidden xl:inline">{{ $setting->site_name }}</span>
         </a>
 
         {{-- Desktop nav --}}
-        <nav class="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-brand-dark xl:flex">
+        <nav class="hidden items-center gap-3.5 whitespace-nowrap text-sm font-medium text-brand-dark lg:flex xl:gap-5">
             <a href="{{ route('home') }}" class="hover:text-brand-primary">Accueil</a>
             <a href="{{ route('projects.index') }}" class="hover:text-brand-primary">Projets</a>
             <a href="{{ route('posts.index') }}" class="hover:text-brand-primary">Actualités</a>
@@ -44,14 +44,14 @@
                 </div>
             @else
                 <a href="{{ route('login') }}" class="hover:text-brand-primary">Connexion</a>
-                <a href="{{ route('register') }}" class="hover:text-brand-primary">{{ "S'inscrire" }}</a>
+                <a href="{{ route('register') }}" class="hidden hover:text-brand-primary xl:inline">{{ "S'inscrire" }}</a>
             @endauth
         </nav>
 
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <a
                 href="{{ route('donate.show') }}"
-                class="rounded-full bg-brand-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark sm:px-4 sm:py-2 sm:text-sm"
+                class="whitespace-nowrap rounded-full bg-brand-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark sm:px-4 sm:py-2 sm:text-sm"
             >
                 Faire un don
             </a>
@@ -59,7 +59,7 @@
             {{-- Mobile / tablet menu button --}}
             <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-lg p-2 text-brand-dark hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary xl:hidden"
+                class="inline-flex items-center justify-center rounded-lg p-2 text-brand-dark hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary lg:hidden"
                 @click="open = !open"
                 :aria-expanded="open"
                 aria-controls="mobile-menu"
@@ -86,7 +86,7 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 -translate-y-1"
-        class="border-t border-brand-soft bg-white xl:hidden"
+        class="border-t border-brand-soft bg-white lg:hidden"
         @click.outside="open = false"
     >
         <nav class="mx-auto flex max-w-6xl flex-col gap-0.5 px-3 py-3 text-sm font-medium text-brand-dark sm:px-4">
