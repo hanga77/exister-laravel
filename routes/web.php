@@ -48,23 +48,23 @@ Route::get('/newsletter/confirmer/{token}', [NewsletterController::class, 'confi
 Route::get('/newsletter/desabonnement/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
 Route::get('/mon-compte', [MemberDashboardController::class, 'show'])
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('dashboard');
 Route::patch('/mon-compte/profil', [MemberDashboardController::class, 'updateProfile'])
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('member.profile.update');
 Route::get('/mon-compte/export', [MemberDashboardController::class, 'export'])
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('member.export');
 Route::delete('/mon-compte', [MemberDashboardController::class, 'destroy'])
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('member.destroy');
 
 Route::get('/mon-compte/adhesion/payer', [MembershipController::class, 'show'])
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('membership.pay.show');
 Route::post('/mon-compte/adhesion/payer', [MembershipController::class, 'store'])
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('membership.pay.store');
 
 Route::post('/webhooks/campay', CamPayWebhookController::class);

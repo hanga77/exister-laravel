@@ -18,6 +18,9 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+// L'inscription ne vérifie plus l'adresse email : tout ce qui est retrouvé par email
+// (historique des dons, export, anonymisation) est réservé aux comptes déjà vérifiés,
+// sinon n'importe qui pourrait s'inscrire avec l'email d'un donateur et accéder à ses dons.
 class MemberDashboardController extends Controller
 {
     public function show(Request $request): View
@@ -34,9 +37,9 @@ class MemberDashboardController extends Controller
             ->get()
             ->reduce(fn (string $total, $credit) => bcadd($total, (string) $credit->amount, 2), '0.00');
 
-        $donations = Donation::where('donor_email', $user->email)
-            ->orderByDesc('created_at')
-            ->get();
+        $donations = $user->hasVerifiedEmail()
+            ? Donation::where('donor_email', $user->email)->orderByDesc('created_at')->get()
+            : collect();
 
         return view('member.dashboard', [
             'user' => $user,
@@ -53,8 +56,10 @@ class MemberDashboardController extends Controller
 
         $donnees = [
             'profil' => $user->only(['name', 'email', 'phone', 'created_at']),
-            'dons' => Donation::where('donor_email', $user->email)
-                ->get(['reference', 'amount', 'currency', 'status', 'paid_at', 'created_at']),
+            'dons' => $user->hasVerifiedEmail()
+                ? Donation::where('donor_email', $user->email)
+                    ->get(['reference', 'amount', 'currency', 'status', 'paid_at', 'created_at'])
+                : [],
             'adhesions' => Membership::where('user_id', $user->id)
                 ->get(['status', 'amount', 'currency', 'started_at', 'expires_at']),
         ];
@@ -85,24 +90,26 @@ class MemberDashboardController extends Controller
         Auth::logout();
 
         DB::transaction(function () use ($user) {
-            Donation::where('donor_email', $user->email)->update([
-                'donor_name' => 'Donateur anonymisé',
-                'donor_email' => null,
-                'donor_phone' => null,
-            ]);
+            if ($user->hasVerifiedEmail()) {
+                Donation::where('donor_email', $user->email)->update([
+                    'donor_name' => 'Donateur anonymisé',
+                    'donor_email' => null,
+                    'donor_phone' => null,
+                ]);
+
+                DonationPledge::where('donor_email', $user->email)->update([
+                    'status' => DonationPledgeStatus::Cancelled,
+                    'donor_name' => 'Donateur anonymisé',
+                    'donor_email' => null,
+                    'donor_phone' => null,
+                ]);
+            }
 
             Volunteer::where('user_id', $user->id)->update([
                 'full_name' => 'Bénévole anonymisé',
                 'email' => 'anonymise@exister-org.invalid',
                 'phone' => null,
                 'motivation' => null,
-            ]);
-
-            DonationPledge::where('donor_email', $user->email)->update([
-                'status' => DonationPledgeStatus::Cancelled,
-                'donor_name' => 'Donateur anonymisé',
-                'donor_email' => null,
-                'donor_phone' => null,
             ]);
 
             $user->delete();
@@ -144,9 +151,8 @@ class MemberDashboardController extends Controller
         $user->phone = $data['phone'] ?? null;
 
         if ($emailChanged) {
-            // Une nouvelle adresse email n'est jamais vérifiée par héritage de l'ancienne :
-            // sans ça, un membre pourrait saisir l'email de quelqu'un d'autre et le compte
-            // resterait marqué "vérifié" sur une adresse qu'il ne contrôle pas.
+            // Une nouvelle adresse n'hérite jamais de la vérification de l'ancienne : sinon un
+            // membre vérifié pourrait saisir l'email d'un donateur et voir ses dons.
             $user->email_verified_at = null;
         }
 
@@ -155,12 +161,6 @@ class MemberDashboardController extends Controller
         }
 
         $user->save();
-
-        if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
-
-            return redirect()->route('verification.notice')->with('status', 'Profil mis à jour. Merci de vérifier votre nouvelle adresse email.');
-        }
 
         return redirect()->route('dashboard')->with('status', 'Profil mis à jour.');
     }

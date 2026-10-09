@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
@@ -26,7 +25,7 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', ['email' => 'marie@example.com', 'referred_by' => null]);
-        Notification::assertSentTo(User::where('email', 'marie@example.com')->first(), VerifyEmail::class);
+        Notification::assertNothingSent();
     }
 
     public function test_un_visiteur_peut_s_inscrire_avec_un_code_de_parrainage_valide(): void
@@ -61,11 +60,11 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'marie@example.com', 'referred_by' => null]);
     }
 
-    public function test_un_membre_non_verifie_ne_peut_pas_acceder_a_mon_compte(): void
+    public function test_un_membre_non_verifie_accede_a_mon_compte(): void
     {
         $user = User::factory()->unverified()->create();
 
-        $this->actingAs($user)->get('/mon-compte')->assertRedirect(route('verification.notice'));
+        $this->actingAs($user)->get('/mon-compte')->assertOk();
     }
 
     public function test_un_membre_verifie_peut_se_connecter(): void

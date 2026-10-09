@@ -67,6 +67,20 @@ class MemberAccountDeletionTest extends TestCase
         $this->assertSame('marie@example.com', $abonnement->email);
     }
 
+    public function test_la_suppression_d_un_compte_non_verifie_ne_touche_pas_aux_dons_de_cet_email(): void
+    {
+        $membre = User::factory()->unverified()->create(['email' => 'marie@example.com', 'password' => bcrypt('secret')]);
+        $don = Donation::factory()->create(['donor_email' => 'marie@example.com', 'donor_name' => 'Marie Curie']);
+        $engagement = DonationPledge::factory()->create(['donor_email' => 'marie@example.com']);
+
+        $this->actingAs($membre)->delete('/mon-compte', ['password' => 'secret']);
+
+        $this->assertNull(User::find($membre->id));
+        $this->assertSame('marie@example.com', $don->fresh()->donor_email);
+        $this->assertSame('Marie Curie', $don->fresh()->donor_name);
+        $this->assertSame('marie@example.com', $engagement->fresh()->donor_email);
+    }
+
     public function test_la_suppression_efface_l_adhesion_liee_par_cascade(): void
     {
         $membre = User::factory()->create(['password' => bcrypt('secret')]);

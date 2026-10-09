@@ -42,6 +42,16 @@ class MemberDataExportTest extends TestCase
         $this->assertCount(1, $donnees['adhesions']);
     }
 
+    public function test_l_export_d_un_compte_non_verifie_n_inclut_pas_les_dons(): void
+    {
+        $membre = User::factory()->unverified()->create(['email' => 'marie@example.com']);
+        Donation::factory()->create(['donor_email' => 'marie@example.com']);
+
+        $donnees = json_decode($this->actingAs($membre)->get('/mon-compte/export')->streamedContent(), true);
+
+        $this->assertSame([], $donnees['dons']);
+    }
+
     public function test_l_export_n_inclut_pas_le_mot_de_passe(): void
     {
         $membre = User::factory()->create();

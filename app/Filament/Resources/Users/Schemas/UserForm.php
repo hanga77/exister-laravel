@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\UserRole;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -32,6 +33,9 @@ class UserForm
                         fn (UserRole $r) => [$r->value => $r->label()]
                     ))
                     ->required(),
+                DateTimePicker::make('email_verified_at')
+                    ->label('Email vérifié le')
+                    ->helperText("À renseigner seulement après avoir confirmé que la personne possède bien cette adresse : un compte vérifié voit l'historique des dons faits avec cet email."),
                 TextInput::make('password')
                     ->label('Mot de passe')
                     ->password()

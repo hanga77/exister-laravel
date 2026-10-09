@@ -8,7 +8,6 @@ use App\Models\Donation;
 use App\Models\Membership;
 use App\Models\ReferralCredit;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -93,6 +92,14 @@ class MemberDashboardTest extends TestCase
         $response->assertDontSee('9 999');
     }
 
+    public function test_un_compte_non_verifie_ne_voit_pas_les_dons_faits_avec_son_email(): void
+    {
+        $membre = User::factory()->unverified()->create(['email' => 'marie@example.com']);
+        Donation::factory()->create(['donor_email' => 'marie@example.com', 'amount' => 5000]);
+
+        $this->actingAs($membre)->get('/mon-compte')->assertOk()->assertDontSee('5 000');
+    }
+
     public function test_un_membre_peut_modifier_son_profil(): void
     {
         $membre = User::factory()->create(['name' => 'Ancien Nom']);
@@ -151,7 +158,7 @@ class MemberDashboardTest extends TestCase
         $this->assertSame('ancien@example.com', $membre->fresh()->email);
     }
 
-    public function test_changer_l_email_reinitialise_la_verification_et_renvoie_le_lien(): void
+    public function test_changer_l_email_n_envoie_aucun_lien_de_verification(): void
     {
         Notification::fake();
 
@@ -167,9 +174,9 @@ class MemberDashboardTest extends TestCase
             'current_password' => 'secret',
         ]);
 
-        $response->assertRedirect(route('verification.notice'));
+        $response->assertRedirect(route('dashboard'));
         $this->assertSame('nouveau@example.com', $membre->fresh()->email);
         $this->assertNull($membre->fresh()->email_verified_at);
-        Notification::assertSentTo($membre->fresh(), VerifyEmail::class);
+        Notification::assertNothingSent();
     }
 }
