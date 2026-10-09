@@ -42,6 +42,14 @@ class PageController extends Controller
         ]);
     }
 
+    public function activityReport(): View
+    {
+        return view('pages.activity-report', [
+            'title' => "Rapport d'activités 2022–2025",
+            'description' => "Actions menées par Exister de 2022 à 2025 dans les orphelinats de Yaoundé : enquêtes, travaux, budgets, défis et perspectives.",
+        ]);
+    }
+
     public function contactShow(): View
     {
         return view('pages.contact', [

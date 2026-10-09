@@ -11,6 +11,7 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\Webhooks\CamPayWebhookController;
@@ -31,6 +32,8 @@ Route::get('/orphelinats/{center:slug}', [CenterController::class, 'show'])->nam
 Route::get('/galerie', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/a-propos', [PageController::class, 'about'])->name('about');
 Route::get('/confidentialite', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/rapports', [ReportController::class, 'index'])->name('reports.index');
+Route::get('/rapport-activites', [PageController::class, 'activityReport'])->name('activity-report');
 Route::get('/contact', [PageController::class, 'contactShow'])->name('contact.show');
 Route::post('/contact', [PageController::class, 'contactStore'])->name('contact.store');
 Route::get('/faire-un-don', [DonationController::class, 'show'])->name('donate.show');

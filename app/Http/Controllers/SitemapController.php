@@ -22,6 +22,8 @@ class SitemapController extends Controller
             'centers.index',
             'gallery.index',
             'about',
+            'reports.index',
+            'activity-report',
             'contact.show',
             'donate.show',
             'volunteer',
