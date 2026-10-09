@@ -76,7 +76,7 @@
                 <div class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
                     @foreach ($leadership as $membre)
                         <div class="text-center">
-                            <img src="{{ $membre->getFirstMediaUrl('photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $membre->name }}" class="mx-auto h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24">
+                            <img loading="lazy" decoding="async" src="{{ $membre->getFirstMediaUrl('photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $membre->name }}" class="mx-auto h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24">
                             <p class="mt-3 font-semibold text-brand-dark">{{ $membre->name }}</p>
                             <p class="text-sm text-gray-600">{{ $membre->role_title }}</p>
                         </div>
@@ -112,7 +112,7 @@
                     @foreach ($partners as $partenaire)
                         <div class="text-center">
                             @if ($partenaire->getFirstMediaUrl('logo'))
-                                <img src="{{ $partenaire->getFirstMediaUrl('logo') }}" alt="{{ $partenaire->name }}" class="h-12 w-auto grayscale transition hover:grayscale-0">
+                                <img loading="lazy" decoding="async" src="{{ $partenaire->getFirstMediaUrl('logo') }}" alt="{{ $partenaire->name }}" class="h-12 w-auto grayscale transition hover:grayscale-0">
                             @else
                                 <p class="font-semibold text-brand-dark">{{ $partenaire->name }}</p>
                             @endif

@@ -20,7 +20,7 @@
         @if ($post->getMedia('gallery')->isNotEmpty())
             <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
                 @foreach ($post->getMedia('gallery') as $media)
-                    <img src="{{ $media->getUrl() }}" alt="{{ $post->title }}" class="h-40 w-full rounded-xl object-cover">
+                    <img loading="lazy" decoding="async" src="{{ $media->getUrl() }}" alt="{{ $post->title }}" class="h-40 w-full rounded-xl object-cover">
                 @endforeach
             </div>
         @endif

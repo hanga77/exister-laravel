@@ -18,7 +18,7 @@
                 <div class="mt-8 grid gap-6 md:grid-cols-4">
                     @foreach ($team as $membre)
                         <div class="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-brand-soft transition hover:-translate-y-1 hover:shadow-lg">
-                            <img src="{{ $membre->getFirstMediaUrl('photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $membre->name }}" class="mx-auto h-24 w-24 rounded-full object-cover">
+                            <img loading="lazy" decoding="async" src="{{ $membre->getFirstMediaUrl('photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $membre->name }}" class="mx-auto h-24 w-24 rounded-full object-cover">
                             <p class="mt-3 font-semibold text-brand-dark">{{ $membre->name }}</p>
                             <p class="text-sm text-gray-600">{{ $membre->role_title }}</p>
                             @if ($membre->is_leadership)

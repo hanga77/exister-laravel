@@ -30,7 +30,7 @@
             <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
                 @forelse ($donorImages as $photo)
                     <figure class="group overflow-hidden rounded-2xl shadow-sm ring-1 ring-brand-soft transition hover:shadow-lg">
-                        <img src="{{ $photo->getFirstMediaUrl('image') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $photo->caption }}" class="h-40 w-full object-cover transition group-hover:scale-105">
+                        <img loading="lazy" decoding="async" src="{{ $photo->getFirstMediaUrl('image') ?: \App\Models\Setting::current()->defaultPlaceholderUrl() }}" alt="{{ $photo->caption }}" class="h-40 w-full object-cover transition group-hover:scale-105">
                         @if ($photo->caption)
                             <figcaption class="px-3 py-2 text-xs text-gray-600">{{ $photo->caption }}</figcaption>
                         @endif
@@ -43,7 +43,7 @@
             <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
                 @forelse ($media as $item)
                     <div class="group overflow-hidden rounded-2xl shadow-sm ring-1 ring-brand-soft transition hover:shadow-lg">
-                        <img src="{{ $item->getUrl() }}" alt="{{ $activeCenter?->name }}" class="h-40 w-full object-cover transition group-hover:scale-105">
+                        <img loading="lazy" decoding="async" src="{{ $item->getUrl() }}" alt="{{ $activeCenter?->name }}" class="h-40 w-full object-cover transition group-hover:scale-105">
                     </div>
                 @empty
                     <p class="text-gray-600">Aucune photo pour ce centre pour le moment.</p>

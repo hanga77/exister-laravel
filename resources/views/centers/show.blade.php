@@ -19,7 +19,7 @@
         @if ($center->getMedia('gallery')->isNotEmpty())
             <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
                 @foreach ($center->getMedia('gallery') as $media)
-                    <img src="{{ $media->getUrl() }}" alt="{{ $center->name }}" class="h-40 w-full rounded-xl object-cover">
+                    <img loading="lazy" decoding="async" src="{{ $media->getUrl() }}" alt="{{ $center->name }}" class="h-40 w-full rounded-xl object-cover">
                 @endforeach
             </div>
         @endif
@@ -28,7 +28,7 @@
 
         @if ($center->manager_name || $center->getFirstMediaUrl('manager_photo'))
             <div class="mt-8 flex items-center gap-4 rounded-2xl bg-brand-soft p-5">
-                <img src="{{ $center->getFirstMediaUrl('manager_photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $center->manager_name }}" class="h-16 w-16 rounded-full object-cover">
+                <img loading="lazy" decoding="async" src="{{ $center->getFirstMediaUrl('manager_photo') ?: \App\Models\Setting::current()->defaultAvatarUrl() }}" alt="{{ $center->manager_name }}" class="h-16 w-16 rounded-full object-cover">
                 <div>
                     <p class="text-xs text-gray-500">Responsable du centre</p>
                     <p class="font-semibold text-brand-dark">{{ $center->manager_name }}</p>
