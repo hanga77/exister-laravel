@@ -37,6 +37,7 @@ Un compte public (`role = member`) n'a jamais accès à `/admin`, quel que soit 
 ## Documentation du projet
 
 - `deploy/README.md` — mise en production sur l'hébergement cPanel (Camoo) : déploiement, réglages du `.env`, diagnostic des pannes.
+- `deploy/HOSTINGER.md` — installation et mises à jour sur Hostinger (`existerweb.org`), qui remplace Camoo.
 - `docs/charte-graphique.md` — charte graphique (couleurs, typographie, logos) extraite de l'ancien site.
 - `docs/superpowers/specs/` — spécifications de conception, une par phase.
 - `docs/superpowers/plans/` — plans d'implémentation détaillés, une par phase.

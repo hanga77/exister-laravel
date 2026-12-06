@@ -2,6 +2,8 @@
 
 Le site tourne sur un hébergement mutualisé cPanel chez Camoo (`exister-org.com`). Ce document explique comment mettre à jour le site, ce qu'il faut régler une seule fois, et comment diagnostiquer les pannes déjà rencontrées.
 
+> **Migration en cours vers Hostinger (`existerweb.org`)** : voir [HOSTINGER.md](HOSTINGER.md). Ce document reste valable pour Camoo et pour le diagnostic des pannes.
+
 ## Organisation sur le serveur
 
 | Dossier | Contenu |
