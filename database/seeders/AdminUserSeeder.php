@@ -21,7 +21,7 @@ class AdminUserSeeder extends Seeder
         // Le mot de passe n'est initialisé qu'à la création : un ré-exécution
         // de db:seed ne doit jamais écraser un mot de passe déjà changé.
         if ($isNewAdmin) {
-            $admin->password = config('exister.admin_seed_password');
+            $admin->password = (config('exister.admin_seed_password') ?? throw new \RuntimeException('Set ADMIN_SEED_PASSWORD in .env before running the seeder.'));
         }
 
         $admin->save();
