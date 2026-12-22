@@ -14,6 +14,6 @@ return [
     |
     */
 
-    'admin_seed_password' => env('ADMIN_SEED_PASSWORD', 'ChangezMoi!2026'),
+    'admin_seed_password' => env('ADMIN_SEED_PASSWORD'),
 
 ];
