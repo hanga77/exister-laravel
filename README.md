@@ -1,47 +1,54 @@
-# Exister — refonte Laravel
+# Exister: Laravel rebuild of an NGO website
 
-Site de l'ONG camerounaise **Exister** (exister-org.com), reconstruit en Laravel 12 + Filament 4 pour remplacer l'ancien code procédural PHP.
+Website and back office of **Exister**, a Cameroonian NGO (live at [existerweb.org](https://existerweb.org)). I rebuilt it from legacy procedural PHP into **Laravel 12** with a **Filament 4** admin panel. I designed, built, tested and deployed it myself.
 
-## Installation locale
+## What it does
+
+- **Public site**: projects and project updates, activities and events, news, centers, team, partners, testimonials and a donor gallery.
+- **Member accounts** (Laravel Breeze): sign-up, email verification, membership, referrals, donation history, data export and account deletion.
+- **Donations and payments**: online donations and membership payments through **CamPay** (mobile money) and **PayPal**, with webhook handling, payment confirmation and donation receipts. In-kind donations and pledges are tracked too.
+- **Admin panel** (`/admin`, Filament): content, members, donations, volunteers and newsletter campaigns, with role-based access (Admin, Editor, Member).
+- **Integrations**: automatic publishing of activities to a Facebook page, newsletter sending through queued jobs.
+- **Privacy**: scheduled purge of expired personal data, member data export.
+
+## Stack
+
+Laravel 12, PHP 8.2, Filament 4, Laravel Breeze, MySQL, Vite, queued jobs, PHPUnit.
+
+## Webhooks
+
+Payment providers call back into the app to confirm payments. Both webhooks have feature tests (`tests/Feature/Webhooks`): `CamPayWebhookTest.php` and `PayPalWebhookTest.php`.
+
+## Tests
+
+More than 30 feature test files cover the admin access rules, payments, webhooks, member accounts, newsletters and data retention.
+
+```bash
+php artisan test
+```
+
+## Local setup
 
 ```bash
 composer install
 npm install
 cp .env.example .env
 php artisan key:generate
+# set ADMIN_SEED_PASSWORD in .env before seeding
 php artisan migrate --seed
 npm run build
 php artisan serve
 ```
 
-## Accès admin (panel Filament)
+The admin panel is at `/admin`. The seeder creates the first administrator with the password from `ADMIN_SEED_PASSWORD` and stops with an error if it is not set. Running the seeder again never overwrites an existing password.
 
-- URL : `/admin` (ex. `http://localhost:8000/admin` en local)
-- Compte créé par `php artisan db:seed` (seeder `AdminUserSeeder`) :
-  - **Email** : `admin@exister-org.com`
-  - **Mot de passe** : valeur de la variable d'environnement `ADMIN_SEED_PASSWORD` (par défaut `ChangezMoi!2026` si non définie — **à changer avant toute mise en production**, y compris en la redéfinissant dans `.env` avant le premier `db:seed`)
-- Rôles disponibles : `Admin` (accès complet), `Editor` (accès au panel, droits restreints selon les resources), `Member` (aucun accès au panel — compte public uniquement, voir ci-dessous)
+Public member pages: `/inscription` (sign up), `/connexion` (log in), `/mon-compte` (member area, verified email required). Member accounts never have access to `/admin`.
 
-Le mot de passe de `admin@exister-org.com` n'est initialisé qu'à la création du compte : ré-exécuter `db:seed` sur une base existante ne l'écrase jamais.
+## Project docs
 
-## Comptes publics
+- `docs/charte-graphique.md`: brand guidelines extracted from the old site.
+- `docs/superpowers/specs/` and `docs/superpowers/plans/`: the design spec and implementation plan for each phase. AI coding tools were used for planning and implementation.
 
-Depuis la Phase 4, le site a de vrais comptes publics (inscription/connexion via Laravel Breeze, indépendants du panel admin) :
+## Author
 
-- Inscription : `/inscription`
-- Connexion : `/connexion`
-- Espace membre (adhésion, parrainage, historique de dons, profil) : `/mon-compte` — nécessite un compte avec email vérifié
-
-Un compte public (`role = member`) n'a jamais accès à `/admin`, quel que soit son statut d'adhésion — seuls les rôles `Admin`/`Editor` peuvent se connecter au panel.
-
-## Documentation du projet
-
-- `docs/charte-graphique.md` — charte graphique (couleurs, typographie, logos) extraite de l'ancien site.
-- `docs/superpowers/specs/` — spécifications de conception, une par phase.
-- `docs/superpowers/plans/` — plans d'implémentation détaillés, une par phase.
-
-## Tests
-
-```bash
-php artisan test
-```
+Jean François Hanga, [github.com/hanga77](https://github.com/hanga77)
